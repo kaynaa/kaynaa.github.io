@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Las Vegas Lineup Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a pit-wall timing screen. Driver market (timing tower) | your garage + gauge | method + race simulator, then "how it works". */
+:root{
+  --asphalt:#0d131a; --panel:#141d27; --panel2:#1a2532; --rule:#263546;
+  --text:#e9eff5; --muted:#8fa2b4; --dim:#5d7184;
+  --teal:#33c2b0;            /* brand accent, same hue family as the slide deck */
+  --purple:#b47cff;          /* F1 timing: overall best */
+  --green:#3fd07f;           /* F1 timing: personal best / good */
+  --yellow:#f3c74c;          /* F1 timing: slower / caution */
+  --red:#ff5d5d;             /* retired / zero */
+  --s1:#33c2b0; --s2:#5aa9ff; --s3:#f39a4c;   /* the three garage slots */
+  --display:"Titillium Web","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--asphalt)}
+body{margin:0;color:var(--text);font-family:var(--display);font-size:15px;line-height:1.45;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 32px}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto}
+
+/* header */
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between;padding:22px 0 16px;border-bottom:1px solid var(--rule)}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.brand h1{margin:0;font-size:34px;line-height:1;font-weight:900;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.brand h1 span{color:var(--teal)}
+.by{font-size:13.5px;color:var(--muted);text-align:right}
+.by b{color:var(--text);font-weight:600}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0}
+.quick .lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.qbtn{background:var(--panel2);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;transition:border-color .15s,background .15s}
+.qbtn:hover{border-color:var(--teal)}
+.qbtn.on{border-color:var(--teal);background:rgba(51,194,176,.12)}
+
+/* main grid */
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr) 350px;gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;min-width:0}
+.h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.h h2{margin:0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.h .note{font-size:12px;color:var(--dim);font-family:var(--mono)}
+
+/* timing tower */
+.sorts{display:flex;gap:4px}
+.sorts button{background:none;border:1px solid transparent;border-radius:6px;padding:2px 8px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.sorts button.on{border-color:var(--rule);color:var(--text);background:var(--panel2)}
+.tower{display:flex;flex-direction:column;gap:2px}
+.trow{display:grid;grid-template-columns:24px 4px 44px 1fr 44px 50px;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer;
+  background:transparent;border:0;text-align:left;width:100%;transition:background .15s, transform .15s}
+.trow:hover{background:var(--panel2)}
+.trow.sel{background:rgba(51,194,176,.1)}
+.trow .pos{font-family:var(--mono);font-size:12px;color:var(--dim);text-align:right}
+.trow .stripe{height:22px;border-radius:2px}
+.trow .code{font-weight:700;font-size:16px;letter-spacing:.04em}
+.trow .val{position:relative;height:6px;background:var(--panel2);border-radius:3px;overflow:hidden}
+.trow .val i{position:absolute;inset:0 auto 0 0;background:var(--teal);border-radius:3px;transition:width .4s ease}
+.trow .price{font-family:var(--mono);font-size:12.5px;color:var(--muted);text-align:right}
+.trow .pts{font-family:var(--mono);font-size:13px;text-align:right}
+.trow .badge{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:700;color:var(--asphalt)}
+.towerhead{display:grid;grid-template-columns:24px 4px 44px 1fr 44px 50px;gap:8px;padding:0 6px 6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.towerhead span:nth-child(5),.towerhead span:nth-child(6){text-align:right}
+
+/* garage */
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{border-radius:8px;padding:10px 12px;background:var(--panel2);border:1px solid var(--rule);min-height:104px;position:relative;overflow:hidden;transition:transform .25s ease}
+.slot.empty{border-style:dashed;display:grid;place-items:center;color:var(--dim);font-size:13px;text-align:center}
+.slot .bar{position:absolute;left:0;top:0;bottom:0;width:4px}
+.slot .code{font-weight:900;font-size:26px;line-height:1;letter-spacing:.03em}
+.slot .nm{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .row2{display:flex;justify-content:space-between;margin-top:10px;font-family:var(--mono);font-size:13px}
+.slot .x{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--dim);cursor:pointer;font-size:16px;line-height:1}
+.slot .x:hover{color:var(--text)}
+.slot .rd{margin-top:6px;font-family:var(--mono);font-size:12px}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.94);opacity:.4}100%{transform:none;opacity:1}}
+
+.formula{font-family:var(--mono);font-size:14px;color:var(--muted);margin:14px 0 4px;line-height:1.7;overflow-wrap:anywhere}
+.formula b{color:var(--text);font-weight:600}
+.ratiorow{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:center}
+.big{font-family:var(--mono);font-size:64px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.big small{font-size:16px;color:var(--muted);font-weight:400;letter-spacing:0;margin-left:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-family:var(--mono);font-size:13px;margin-top:8px;border:1px solid currentColor}
+.chip.p{color:var(--purple)} .chip.g{color:var(--green)} .chip.y{color:var(--yellow)} .chip.r{color:var(--red)}
+.chip-note{font-size:12.5px;color:var(--dim);margin-top:6px}
+svg text{font-family:var(--mono)}
+
+.sub{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:18px 0 8px}
+.contrib{display:flex;height:26px;border-radius:5px;overflow:hidden;background:var(--panel2)}
+.contrib div{height:100%;display:flex;align-items:center;padding-left:8px;font-family:var(--mono);font-size:12px;color:var(--asphalt);font-weight:600;white-space:nowrap;overflow:hidden;transition:width .45s ease}
+.shares{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.share{display:grid;grid-template-columns:44px minmax(0,1fr) 132px;gap:10px;align-items:center;font-size:13px}
+.share .code{font-weight:700}
+.share .bars{display:flex;flex-direction:column;gap:3px}
+.share .b{height:7px;border-radius:3px;transition:width .45s ease}
+.share .b.cost{background:var(--dim)}
+.share .t{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--dim);margin-top:8px}
+.sw{display:inline-block;width:10px;height:7px;border-radius:2px;margin-right:5px}
+
+/* methods */
+.methods{display:flex;flex-direction:column;gap:4px}
+.mbtn{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:7px;padding:6px 8px;cursor:pointer;font-size:13.5px}
+.mbtn:hover{background:var(--panel2)}
+.mbtn.on{border-color:var(--teal);background:rgba(51,194,176,.08)}
+.mbtn .sc{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.mdesc{font-size:13px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
+.mdesc b{color:var(--text)}
+
+/* simulator */
+.runbtn{width:100%;background:var(--teal);color:var(--asphalt);border:0;border-radius:8px;padding:10px;font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.runbtn:hover{filter:brightness(1.08)}
+.runbtn:disabled{opacity:.5;cursor:default}
+.ticker{font-family:var(--mono);font-size:12.5px;color:var(--muted);min-height:38px;margin:8px 0 2px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.stat{background:var(--panel2);border-radius:7px;padding:7px 9px}
+.stat .v{font-family:var(--mono);font-size:18px;font-weight:600}
+.stat .l{font-size:11.5px;color:var(--muted);line-height:1.3}
+.toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.toggle input{width:18px;height:18px;accent-color:var(--purple)}
+.rdcard{margin-top:10px;background:rgba(180,124,255,.08);border:1px solid rgba(180,124,255,.4);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.rdcard .v{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--purple)}
+
+/* how it works */
+.how{margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.step{background:var(--panel2);border-radius:8px;padding:12px 14px;border-top:3px solid var(--teal)}
+.step .k{font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.1em}
+.step h3{margin:4px 0 6px;font-size:17px;font-weight:700}
+.step p{margin:0;font-size:13.5px;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:14px;font-size:12.5px;color:var(--dim)}
+.foot code{font-family:var(--mono);color:var(--muted)}
+
+@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .col-a{grid-row:span 2} .steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)} .col-a{grid-row:auto} .ratiorow{grid-template-columns:minmax(0,1fr)} .steps{grid-template-columns:minmax(0,1fr)} .brand h1{font-size:26px} .by{text-align:left} .big{font-size:52px}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="eyebrow">Round 21 · Las Vegas Strip Circuit · 21 Nov 2026</span>
+      <h1>Las Vegas <span>Lineup Lab</span></h1>
+    </div>
+    <div class="by"><b>Kayna Mufidah</b> · Team okay<br>MTA Data Series 2026 · predicted points ÷ price for any 3 drivers</div>
+  </header>
+
+  <div class="quick" role="group" aria-label="Quick picks">
+    <span class="lbl">Quick picks</span>
+    <button class="qbtn" id="q-mine" type="button">My submitted pick</button>
+    <button class="qbtn" id="q-best" type="button">Best for this method</button>
+    <button class="qbtn" id="q-stars" type="button">The stars ($138M)</button>
+    <button class="qbtn" id="q-podium" type="button">Actual podium</button>
+    <button class="qbtn" id="q-clear" type="button">Clear</button>
+  </div>
+
+  <div class="grid">
+    <!-- A: driver market -->
+    <section class="card col-a" aria-label="Driver market">
+      <div class="h"><h2>Driver market</h2>
+        <div class="sorts" role="group" aria-label="Sort drivers">
+          <button type="button" class="on" data-sort="value" id="s-value">Value</button>
+          <button type="button" data-sort="pts" id="s-pts">Points</button>
+          <button type="button" data-sort="price" id="s-price">Price</button>
+        </div>
+      </div>
+      <div class="towerhead"><span>#</span><span></span><span>Driver</span><span>Pts per $1M</span><span>Price</span><span>Pred.</span></div>
+      <div class="tower" id="tower"></div>
+      <div class="chip-note" style="margin-top:10px">Click any 3 drivers. A 4th click replaces your oldest pick.</div>
+    </section>
+
+    <!-- B: garage -->
+    <section class="card col-b" aria-label="Your constructor">
+      <div class="h"><h2>Your constructor</h2><span class="note" id="cost-note">$0M budget used</span></div>
+      <div class="slots" id="slots"></div>
+      <div class="formula" id="formula"></div>
+      <div class="ratiorow">
+        <div>
+          <div class="big" id="ratio">–<small>pts per $1M</small></div>
+          <div id="rankchip"></div>
+          <div class="chip-note" id="ranknote"></div>
+        </div>
+        <svg id="gauge" viewBox="0 0 250 150" width="250" height="150" role="img" aria-label="Ratio gauge"></svg>
+      </div>
+      <div class="sub">Where it ranks among all 1,330 lineups</div>
+      <svg id="strip" viewBox="0 0 700 74" preserveAspectRatio="none" style="width:100%;height:74px" role="img" aria-label="All lineups by predicted ratio"></svg>
+      <div class="sub">Breakdown: what each driver adds to the ratio</div>
+      <div class="contrib" id="contrib"></div>
+      <div class="shares" id="shares"></div>
+      <div class="legend"><span><span class="sw" style="background:var(--dim)"></span>share of budget</span><span><span class="sw" style="background:var(--teal)"></span>share of predicted points</span><span>A driver lifts the ratio when the points bar is longer.</span></div>
+    </section>
+
+    <!-- C: method + simulator -->
+    <section class="card col-c" aria-label="Prediction method and race simulator">
+      <div class="h"><h2>Prediction method</h2><span class="note">2026 test score</span></div>
+      <div class="methods" id="methods"></div>
+      <div class="mdesc" id="mdesc"></div>
+
+      <div class="h" style="margin-top:18px"><h2>Race simulator</h2><span class="note">my model</span></div>
+      <button class="runbtn" id="run" type="button">Run 2,000 races</button>
+      <div class="ticker" id="ticker">Replays the race 2,000 times with the model's real past errors, crashes included.</div>
+      <svg id="hist" viewBox="0 0 320 150" width="100%" height="150" role="img" aria-label="Distribution of simulated ratios"></svg>
+      <div class="stats">
+        <div class="stat"><div class="v" id="st-med">–</div><div class="l">median race</div></div>
+        <div class="stat"><div class="v" id="st-p10">–</div><div class="l">bad day (10th pct)</div></div>
+        <div class="stat"><div class="v" id="st-zero">–</div><div class="l">chance of 0 points</div></div>
+      </div>
+      <label class="toggle" for="raceday"><input type="checkbox" id="raceday"> Reveal the real race (21 Nov 2026)</label>
+      <div id="rdcard" hidden></div>
+    </section>
+  </div>
+
+  <section class="card how" aria-label="How the prediction works">
+    <div class="h"><h2>How the prediction works</h2><span class="note">case formula: ratio = Σ points ÷ Σ price</span></div>
+    <div class="steps">
+      <div class="step"><div class="k">STEP 1 · DATA</div><h3>What's known before the race</h3><p>27,678 race results since 1950. For every driver and race since 2010: recent form, car strength, reliability, grid form and track history (14 features), using only earlier races.</p></div>
+      <div class="step"><div class="k">STEP 2 · FORECAST</div><h3>A model predicts the finish</h3><p>LightGBM, a gradient-boosted tree model, learns from 6,443 past driver-races how those features turn into a finishing position.</p></div>
+      <div class="step"><div class="k">STEP 3 · SIMULATE</div><h3>20,000 virtual races</h3><p>Each forecast gets a random error drawn from the model's real past mistakes. The field is re-ranked and scored 25-18-15…1. Predicted points = the average.</p></div>
+      <div class="step"><div class="k">STEP 4 · RATIO</div><h3>Points ÷ price</h3><p>Your three drivers' predicted points, added up, divided by their total price in $M. Tested on 44 past races: my method's picks scored 5.99 per $1M, against 6.60 for perfect hindsight.</p></div>
+    </div>
+    <div class="foot"><span>Other methods are research models I rebuilt and tested the same way. Code: <code>analysis/model.py</code>, <code>compare_models.py</code>, <code>statespace_model.py</code>.</span><span>Prices fixed by the case package. Race result: formula1.com.</span></div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+const DATA = {"drivers": [{"id": 1, "code": "HAM", "name": "Lewis Hamilton", "team": "Ferrari", "price": 60, "p_points": 0.852, "p_podium": 0.418, "pred_pos": 6.04, "pts": {"m6": 11.407, "m0": 9.723, "m1": 10.594, "m2": 8.817, "m3": 7.587, "m4": 9.486, "m5": 7.486, "m7": 10.07, "m8": 10.008}, "actual": 6, "result": "P7"}, {"id": 4, "code": "ALO", "name": "Fernando Alonso", "team": "Aston Martin", "price": 20, "p_points": 0.25, "p_podium": 0.005, "pred_pos": 14.11, "pts": {"m6": 1.091, "m0": 0.415, "m1": 0.622, "m2": 2.149, "m3": 2.23, "m4": 1.676, "m5": 2.814, "m7": 1.504, "m8": 0.624}, "actual": 0, "result": "DNF"}, {"id": 807, "code": "HUL", "name": "Nico Hülkenberg", "team": "Audi", "price": 7, "p_points": 0.377, "p_podium": 0.017, "pred_pos": 12.73, "pts": {"m6": 2.052, "m0": 0.868, "m1": 0.9, "m2": 2.675, "m3": 3.764, "m4": 2.209, "m5": 3.4, "m7": 2.215, "m8": 2.293}, "actual": 0, "result": "P11"}, {"id": 815, "code": "PER", "name": "Sergio Pérez", "team": "Cadillac", "price": 8, "p_points": 0.032, "p_podium": 0.0, "pred_pos": 18.07, "pts": {"m6": 0.08, "m0": 0.009, "m1": 0.087, "m2": 2.405, "m3": 2.018, "m4": 0.89, "m5": 2.08, "m7": 0.785, "m8": 0.161}, "actual": 0, "result": "DNF"}, {"id": 822, "code": "BOT", "name": "Valtteri Bottas", "team": "Cadillac", "price": 5, "p_points": 0.046, "p_podium": 0.0, "pred_pos": 17.56, "pts": {"m6": 0.127, "m0": 0.0, "m1": 0.029, "m2": 0.989, "m3": 1.426, "m4": 0.78, "m5": 1.456, "m7": 0.589, "m8": 0.059}, "actual": 0, "result": "P18"}, {"id": 830, "code": "VER", "name": "Max Verstappen", "team": "Red Bull", "price": 70, "p_points": 0.913, "p_podium": 0.591, "pred_pos": 4.09, "pts": {"m6": 14.955, "m0": 18.851, "m1": 14.659, "m2": 12.889, "m3": 7.793, "m4": 12.063, "m5": 8.964, "m7": 12.447, "m8": 12.463}, "actual": 25, "result": "P1"}, {"id": 832, "code": "SAI", "name": "Carlos Sainz", "team": "Williams", "price": 13, "p_points": 0.388, "p_podium": 0.02, "pred_pos": 12.56, "pts": {"m6": 2.15, "m0": 0.117, "m1": 0.408, "m2": 2.611, "m3": 2.927, "m4": 1.664, "m5": 3.212, "m7": 1.892, "m8": 1.305}, "actual": 4, "result": "P8"}, {"id": 840, "code": "STR", "name": "Lance Stroll", "team": "Aston Martin", "price": 12, "p_points": 0.083, "p_podium": 0.0, "pred_pos": 16.51, "pts": {"m6": 0.262, "m0": 0.004, "m1": 0.0, "m2": 1.296, "m3": 1.708, "m4": 0.862, "m5": 1.923, "m7": 0.754, "m8": 0.155}, "actual": 0, "result": "P17"}, {"id": 842, "code": "GAS", "name": "Pierre Gasly", "team": "Alpine", "price": 12, "p_points": 0.304, "p_podium": 0.009, "pred_pos": 13.45, "pts": {"m6": 1.475, "m0": 0.56, "m1": 1.637, "m2": 2.624, "m3": 3.922, "m4": 2.628, "m5": 2.989, "m7": 2.22, "m8": 3.255}, "actual": 10, "result": "P5"}, {"id": 844, "code": "LEC", "name": "Charles Leclerc", "team": "Ferrari", "price": 34, "p_points": 0.811, "p_podium": 0.328, "pred_pos": 6.96, "pts": {"m6": 9.782, "m0": 11.124, "m1": 11.342, "m2": 9.038, "m3": 7.757, "m4": 9.529, "m5": 8.063, "m7": 9.69, "m8": 11.406}, "actual": 1, "result": "P10"}, {"id": 846, "code": "NOR", "name": "Lando Norris", "team": "McLaren", "price": 30, "p_points": 0.77, "p_podium": 0.252, "pred_pos": 7.77, "pts": {"m6": 8.398, "m0": 13.249, "m1": 10.657, "m2": 9.742, "m3": 7.604, "m4": 9.436, "m5": 8.505, "m7": 9.295, "m8": 9.573}, "actual": 18, "result": "P2"}, {"id": 847, "code": "RUS", "name": "George Russell", "team": "Mercedes", "price": 34, "p_points": 0.753, "p_podium": 0.23, "pred_pos": 8.03, "pts": {"m6": 7.972, "m0": 9.072, "m1": 12.223, "m2": 9.44, "m3": 6.427, "m4": 8.512, "m5": 7.856, "m7": 9.203, "m8": 12.07}, "actual": 2, "result": "P9"}, {"id": 848, "code": "ALB", "name": "Alexander Albon", "team": "Williams", "price": 12, "p_points": 0.25, "p_podium": 0.006, "pred_pos": 14.03, "pts": {"m6": 1.129, "m0": 0.035, "m1": 0.173, "m2": 1.834, "m3": 2.405, "m4": 1.214, "m5": 2.538, "m7": 1.251, "m8": 0.57}, "actual": 0, "result": "DNS"}, {"id": 857, "code": "PIA", "name": "Oscar Piastri", "team": "McLaren", "price": 13, "p_points": 0.719, "p_podium": 0.187, "pred_pos": 8.58, "pts": {"m6": 7.067, "m0": 5.772, "m1": 6.981, "m2": 7.63, "m3": 6.175, "m4": 6.609, "m5": 7.476, "m7": 6.906, "m8": 7.274}, "actual": 15, "result": "P3"}, {"id": 859, "code": "LAW", "name": "Liam Lawson", "team": "Racing Bulls", "price": 1, "p_points": 0.464, "p_podium": 0.035, "pred_pos": 11.73, "pts": {"m6": 2.954, "m0": 4.714, "m1": 3.867, "m2": 4.095, "m3": 6.143, "m4": 5.55, "m5": 4.335, "m7": 4.158, "m8": 3.888}, "actual": 0, "result": "P14"}, {"id": 860, "code": "BEA", "name": "Oliver Bearman", "team": "Haas", "price": 1, "p_points": 0.395, "p_podium": 0.02, "pred_pos": 12.58, "pts": {"m6": 2.194, "m0": 0.183, "m1": 0.683, "m2": 2.194, "m3": 2.498, "m4": 1.558, "m5": 2.966, "m7": 1.826, "m8": 1.005}, "actual": 0, "result": "P13"}, {"id": 861, "code": "COL", "name": "Franco Colapinto", "team": "Alpine", "price": 1, "p_points": 0.246, "p_podium": 0.005, "pred_pos": 14.1, "pts": {"m6": 1.091, "m0": 0.494, "m1": 1.187, "m2": 2.161, "m3": 2.928, "m4": 2.058, "m5": 2.736, "m7": 1.807, "m8": 1.307}, "actual": 8, "result": "P6"}, {"id": 863, "code": "ANT", "name": "Andrea Kimi Antonelli", "team": "Mercedes", "price": 2, "p_points": 0.901, "p_podium": 0.551, "pred_pos": 4.54, "pts": {"m6": 14.148, "m0": 16.136, "m1": 15.769, "m2": 7.982, "m3": 11.531, "m4": 12.427, "m5": 8.309, "m7": 12.428, "m8": 12.193}, "actual": 12, "result": "P4"}, {"id": 864, "code": "BOR", "name": "Gabriel Bortoleto", "team": "Audi", "price": 2, "p_points": 0.25, "p_podium": 0.006, "pred_pos": 14.04, "pts": {"m6": 1.136, "m0": 0.826, "m1": 0.616, "m2": 2.478, "m3": 3.247, "m4": 1.575, "m5": 3.754, "m7": 1.763, "m8": 1.934}, "actual": 0, "result": "P12"}, {"id": 865, "code": "HAD", "name": "Isack Hadjar", "team": "Red Bull", "price": 5, "p_points": 0.792, "p_podium": 0.298, "pred_pos": 7.23, "pts": {"m6": 9.212, "m0": 8.315, "m1": 7.32, "m2": 4.774, "m3": 6.522, "m4": 6.859, "m5": 5.811, "m7": 7.505, "m8": 6.369}, "actual": 0, "result": "P15"}, {"id": 876, "code": "LIN", "name": "Arvid Lindblad", "team": "Racing Bulls", "price": 1, "p_points": 0.405, "p_podium": 0.021, "pred_pos": 12.42, "pts": {"m6": 2.316, "m0": 0.95, "m1": 1.933, "m2": 3.179, "m3": 4.388, "m4": 3.415, "m5": 4.329, "m7": 2.862, "m8": 3.087}, "actual": 0, "result": "DNF"}], "nsims": 2000, "sims": "6ehkd3flg8bc95a4i2j1728ehi6dal154gbfjc3k794hjce38k916ld2gif7ba52j9kc1dega54h786i3bflfdcki1jgh369ab78l5e241d5kj29c84beg3fihal673ldeb57f8khjc2ga94i163d6ik89lce72hb5jg1f4a4lbjg7hea263c5dif1k891bkdl37fa5e2cg89i6j4h79dlh2ce8465bafgi3k1j49chl1aj73eki5g6d2fb81d8lf3ckg2bhe59a46ji7283el1bch549dka7f6jgi1kfjhbcl86257a49i3dge6ckhl18gadb3i5fj9274e4aieh1clfd39756bkgj285c7fk4lij62h9a8ed1g3b4fjil19gk765ecbah2d381gaced6jh247ki9lfb538a97ik16lcgb5j2d4e8h3f5cei9jblga2hk73f61d487gfelc5khb4289dj63i1a1i4ek86jb7hcd59fg2l3a6j8lg1dhc95b4e7fi3k2a1lagc2khe5f3i7j8d4b691gdhk37fi65ej9lba284c93ibf4j7cehk68lgd1a257bdfg45h8912iecal3k6jbehik25lg74af9jd81c363lbge1kdi654cf8j72h9ahjeld2fkg14bi857c6a391lfgh5kjc6a4b78ed3i29af2hg7jkb1c6438dl5i9e4ikhl3cgb529f7e6j1a8d2cfji69db374lkahg5e184iabh5ej7183c9ldk2f6g7ealg5cif4638hjbd1k291d5fkaijbc43e2l7g8h69giakj1dhc462537fl8eb91chfkdajl289e3ig47b567c4gjk6ea382h9dbi1l5f5icef1jg93d7h2bal4k6838blfgahe45c7jdk62i194l5ieadgj3279b8ch1k6f2ibcl5afk647d3gjh198e5acdk14fg2hb9376j8lie178jl29ige3hkbcf64d5agk8f7h5icd46balj91e232ibjl67dg384eh9ck1f5a4kbdi37ce185h6g9lfj2a7bdlk1ije59386fca2g4h5djcg2bi87a9h3e6f4l1k1abjh2cik487f5dge3l6948bgl2dkh3c1aef6i5j97c96jg2id587ef4bkl1h3a1jfib6dlc295k4hea7g382ejh95cida67g384k1bfl4ceik6hgf7d8a2bl93j154c9ke8hga137l2fijd65b8cajk1fh7954l26be3igd46eij1gaf2dhk78cb5l395fbjg2kcl691ai7dh4e381i7lj2dbe598f6ahc4k3g6cdlha9ig231f47ke58bjd85kh1icfa73e64jg2b9lj3dkh1c9g54lfba2e7i682l6id1hgf457j9cbk3e8a26klj1fdgi37hb58e4a9c3dchb28k967jl5ife1g4a6gelj18ch52dk7i39bf4a3ahlge5cj24fk8b761i9d7f3i85ka916cl2dej4hbg2gkli5bce473f6daj198h287dh19lcb4gajei3k56f4cegh3fli26ad1j8b795kgc8k93jdh1a54flei6b27a46lf1gkid32j857b9ehc1feld57kg268ic9ja3b4hce8lk5fib142d76ajhg3963fda8lb47215ikehgc9jdacih9ejb481765kf3l2ghdgji2blk4cfe37861a95bk9el3jgi425f87ac6h1dafdcl18j72b4i36ke5h9g4bcek68ih57dl13fgaj2928hikfcge5679blj314ad8b9lc2gke6j3i4afd1h758a5dl6fig9h2c3bj74e1k1bklh39dc2gaje87f4i65h59gi4kbd73el6jfc1a2845clh68de2i3jk7fg19ba89fkg7ile34hb6daj1c2549dkf78le23bi6hjc1a5g4ldhj26bc85af7ik93g1e2bjil1dk74c8a5h693gefebich85gj379ka42d1f6l4e9li8fjd12ch75ak6b3g2fkbl68e9147hjcag3d5ifhbak25l63edjc78i1g94aj9kl3hg81f5b4cei267d3fhje1dk65a4b9l7i2c8g2k6la4ebjd83c57ig1h9f5i8bh37lj1f4a9keg2d6c2celg36kh548f7i9b1adj1bfig3che762d8jlk4a595eikj16gch94fa83b27ld1bcfd46k93ha8gi7e2l5j3j5fi1lke869bag7c2h4d3ablj4ehdi78g659c2k1f2ldgh3ej956b8kafc1i4749ckb85ef731gihja6d2l5f9jl2ika6h4edc371b8g6e7bg1kic825h4f9daj3l26kbj1dlfg7384aeh9c5i7hgfi86jkdl5c9ba41e231k7bl5fdec2ai4ghj3698cbgki28he5f93a6jl4d172b7jl1iaf39edhc85kg646h9jkcbad37584efl2i1g19eih7g8f543l6cadbj2k2ibgj18lef35c69akhd47cifgj6dkea5483b7l1h29f9gha68ld4c5k3bij1e271galkf7j69e5c4bdh2i381fjic7ek429ahd5b86l3g67big1ad9438ehkfl2cj52cdki69hg543jalef1b873c5hd1jbaf76e4lig29k828g9k1bif3e5a4hljcd67b7d8l1gca3i4jh9fe6k25bhcil47j532ak68fg9e1d8b6dc1ki5739fajhl2e4g1e9lg7ckb6d5j24fi8h3a3fied498jcabl76gk2h15g9fkd2aj6781h5lcb4i3e7i6he2a9gb58d3jlk1fc43i4g91hkj5c6e8dbf2l7a4jkid2laf157c6b893ghe4abch18i5fk6e2ldj7g39fi6dg49ja1l3h27be5k8c2gebj1cla3f7i8dk95h4669gid2akc537fj4bl1h8ebd6hkfej541283igl9a7c39bhidlc6825efg7k1j4a2l8fk4bhj175gdcae3i692dglh3aif5879jebc1k461a7kjh2bg6l49d8fi5c3e3l6gk4ija2fd85bch197e8b5hl2jg6ci4e3f9d1k7a3e6lh4cfi851jk9dg2a7b3baij2chd6758lekf4g194kcef38l7b25h6j9gdi1a45jli2ak79b38fcgd1eh63kahg1bi8e9dj57l62cf42cbdl57i3a18g4h9jfe6k27gbj5ifka368hdce1l49369al2cj714ge8bdi5hfk8jfb41cgla37965dh2kei57ejl4aib139c6gkh8f2dajihc1dle372f4b685kg92jheb49la3d1c78ki5f6g5ia8k2jg764bfclhd3e195jakc49i6d3eb8hf71g2l4736g29ib58flkjda1che69ikl4hdj2b7acfg5183e986gf1kji34da2cl75hbe69jfl7ai8432dhkec1b5g2e8di39cl4b7a6gfhkj156f8hiakgc24jd93be1l578lcje2ki671f94abg5h3d9gbhl2dia3c6845kj17efc8dgj5kih479l3b6a1e2f3k8il1ajf765g4dbc2h9e5bchg1lj64a293d8fek7i25jf917lbeh4di8gc3ak64klge6ijd15398cbf2a7h19fcjlekb2574a6gi8d3h2lcig3bkf687d4h5j19aekf3li2gch4a5d7jeb19686fgik75lh3a1e4cbd298j6hjli1fkeb53794ad2gc83iehg26l9a7cb458d1jfk794ek5d8i613a2jbhcfgldl6jk2ge849ib1hca5f37ab3ec1lgf294hjkid5687jk4la1fih5b7d36ec9g28a78jb15dei46f3hgk2lc93fhgk2bij178l59ad4e6ca5eklcif8392b4hjg16d76gblk1cfa438i5d7h2j9ebedlk29ia543fg8ch7j161kcfl3dg9576e8bah4j2i8g9ijhbck6a2753el1d4f1kejl2ch935ba7gid486fcfeli18kj764gdh5a2b391aljf2ikc6b5g8dhe394778ceg6kjlb41d3haf2i596lgic2hkb135d98jfae47hjlke2dg5761fb49i8a3c1e9fj47ia8b3c6lkg5h2d2egjl5dic1a4kh8793b6f2d4lc1eh7a56fikgj3b983cadh2ej8957fig6b1k4l18gjl5kic9b6f47hd2e3a2degh1bfc546ia8kl7j392cfdk1al965eh4bi78g3j163hdefla4gci2b5789jk8kdih7cl23j954e6g1fab67b9l2fihd14c3agj8k5e4dfhg2lea69ci38jk1b571i9gk7lfa2cbd584jeh362a5kj1el9684cbfdi3h7gea3fghlcb629dik47158j28bdj3gha596lkf7i1e4c958ea1dbc634hk7lj2fgi5dgljfh79236ik84a1ecb2lgji78cd3a4b6ekf1h59286aj5lcb17dk4eih3fg91cblh8fgje94526ka3i7d3ejig54891adb6khc2l7f19ilk54fe67dh8abj3g2c8gjid2ahb6e7l94ck153f3hiak26lg41bc59ej7df82hlij6fg5813a7cke4d9b1g3ic5ldf7268e4jabkh9b73khg5l84a2cfjed196i4c7lg15ed63bj9fia2hk86h7ifaekg2314bljd598c2djga46ke5839b7ih1lcf8heck5lj9721f3dig4b6a4cbgf1ik9a26l58dj3h7e7lfck1eg93hjida682b45e29hj17d56b3ack8ifl4g2ldjc3bhga95i84kf1e672jglic9h7b36dfaek1458cafjl1dk9543h78bi2e6g6j8if2dkhcg9e347a1b5l1k9ig87jh256dacel3f4b2egki89la416h5cjb3f7d17hbk35g84ja9ei6l2cfd4g6hkael9b38d2ic75f1j586ki3fjh794c1lde2agbcbadh1gij853f49el27k66c9fd5gle4127b3ah8jki5jkea1blh634f9g7d2ic857dfk2ielg41a9bhc38j64hilk17ab365d8gfj9c2e4dajg5lc7eb6f198i3k2h5ajkd3blgc21h976e8f4ih9ckb2d5f18473lejiga6f4dlk7ijc65hb3eg89a1246ckl19ghb37fa5ij2e8d3jali2bhf798c56dg1e4k3ldjk14ich9eg87fb256a97ifl5ak61g8j3hce4b2d47dfl1gh69e3a2cjbik583dhlb47k856fagcje2i1947febcdlg3h5k6j8i2a193jdei5flhb1cg684k279a69hle1afb274j3gck5i8d85dlk2jh74619bgea3fic967lg3c4h182daije5bkf7fkld3ijc154a69ge28bh1hjlg4dk72b69ecai583f5k7lg2bfa64ejh89i1c3d4dflg1ihb78ej39ck2a65c7alhe6fd135ki98g4j2b2cfia75kbh3ged6jl19488cbje1lfd249k65gh7i3a6fhil2gkc5b3a4j9e1d78a67lf1jkh245dgei93cb867igj15hfc48e3kdla92bb9fkh25lga48j6ice1d374fbil5ha6723g1dcjek986f8ik1dgh54ej3blc2a79ic5kl3be6j8247g9h1fdag7bkialjf253c4d8h1e968fhlk1gc4di2e569j37ab9efjl86i43d2hc7bk1g5a6hlig4ea73c5j2b8k19dfaelbj7fch165dg94k3i821eclj6akh582f3dgi4b794iakf87el2jcb396h5d1g7abjl1d5c368ef4kghi292kflba9h63i7d5ec8gj14dhklj4age5b286i971f3c8jlkh12fb93cgd67a4e5i2lhdj1bci4g3e675a8f9k5i8ge3k9a416ch7dj2lbfel9ch1dkg532i8bjf4a67467ij1kleda598gcf3h2bblahd18k9f37i56gcje243acif1ghj94dk586e27bl56hlj7dbc2e3f8gai1k496ihbf29kc874d5aej1g3l6ijhl1bfe3d5k27g94a8c3b5fd6lghke4j78a91i2chdekj9bfi283a5gc476l1chaibkelg379416fd5j283g9dh5b8j617if4ec2lak6gdkb5ljh1839a7fc4i2ecd4ek5f8g12ai9blj7h36bdcla56hj1i7984fk2e3g1heik57aj2c96gdfl384b1gakh6cib274dej853f9lfgije2klc1b387h9a4d56g7dij58lcb94h3eaf2k161kigjbdhfc5268l3e74a965ekgbf8a2739chld1i4j2kafl3ecd4i89h65g1b7j5kaif2e8c46jg39hb7d1lafdhk7igc126938el4b5j5leih3dkf67b82acg1j49892df3bja54ekhgli1c673h9ac6igdb21k48jlfe574jfkl15i39c7db8eh2a6g5celj1dkg394867hi2fab3jaki1ehl7d49b5cg2f863gaihb4k856cd2lfj197e1cjhg29ik487be6lf3da56i9gj17ek4b38fahc2l5d6k4gd3hl7j2ac5if91b8e938fhckbj721i4agl5d6e3kdcl4fgh569i18jeb72a4fcgk15lb92hi386ead7j3b8le79di152k4g6chfajhgakb57li638j4ce92f1d17dil6gebf32h49ak5j8c26ckg19li5bf8adh74j3e1jkgl3e9fc58a4d7h6i2b4hiaj1gk823bdc7e69f5l1k9il38jg7c2f4bhe5da6398kh1dgj6cbi4a7lfe251l9ek67hf5a3i48jc2bgd1ihkj4flbc3de925a786g3h8lk7dif615a4jcb2e9gc8ahie7g435fdkl6j192b6g8el7kfh324a95bdci1j58alj3fkd4b6e2ci71h9g8acef13gjd769l5ki4h2babeij1fl9642c5dgh783k4lhfj5idg382a76ec1b9k6d9jl5ifb32h81cge7a4k8likf3ecg956j1db724ah1h9jf3lkig6472deb5ca86fbjl2di8379k1caghe541gckd7i9j3h8b46el2a5f39jhf1gki46dl7ac825eb3jekf2hi9ab6g57dc184l28cfl17jg56aih9ek4b3d9idhf1lkj327c68ba4e5g1jfgl86kh45abd7ce2i3985kjl17ge432bhfi96dac6bgci1jdk7f5e29lh3a84359lj1gh7ied86a4ckf2b2bhkl1jfg483iad9c7e5638blj6gc527kd4eai9h1f1cgj8b7fl5i2ekdha3946k53el1afh6bdc27ig498j1kblg34fh72aedc8j5i69ca3hk9gl54j186ebi7d2f579lf84jk61dciehb2g3a4a7lk8hgf1i6b29cd3je58fkli19ch24gje37d5b6acilhk2dea867b43gf195jj8hke3dlb4f1629ia7g5c1kifl2be857hda9g34j6cgcdjk1hli68293a7f4e5bebilk47aj32gdh95c1f682cjil5bh64a9g1fe87k3d6b8fgce9l125j4aki7h3d1e6gi7hla5f3dc4bk9j28eb6gh1df72c5a8i9k3j4l5a9hl1jbk2f8g3c7d4e6i2begi46jkl7da5hc31f897jale16ck35gb4f9h28di28lji5ek947bfdagh163ch6jli1a892f5ecgdk3b47di6jg18ca4b2efk5l37h91f9gk3aj7486die2l5cbh3ikgl62jeh74d1bfa589c6e9kh2bd75c3g1a8j4lif1a8icd7lk4h635jfe2b9g3l9bh1egcj46a5d8k2f7i2h7lkajd34e6c58gf1b9i2hjca38f6e4ib5glk791d3haij2kg89417b6dl5fec5cbjg2hl76a3e98fd1k4i4akebg7f65c1l9hdj2i382g4ih39ce76dafbjl5k18f98lk17gj452edbic6h3a4bilg15jh782kd9ae6f3cd86le2fia31jgbc4h5k975ebkg18ij43697hcf2ald85lki3jhe429f7bcgad16a6hlcgbdj527k389e1f4il87ke1dig2cafb5964h3jag6hd17je849i5lfb2c3k2lgkb16jia4397dch5ef85lkfj1ghb6248cade3i976cfeh2akd9g3715ijbl842dbfl379k54hg1acj8i6e2fjhc4gli7a9d3kb61e582i3gk1dhc5bef6l9a48j76afkcbjeli2197h485dg32kail8dhg41e367cj5b9f1gaih39be52kd67fj4l8c4f9jg18lk53badh7e2c6iajdlh27b8e3kg4c691if58h9jk17af36eb54gdil2c2lgic56ab138k4fhd7e9j6chik2f984l1jde7a35bg9fieh27k5b46g8cla3d1jdijhl1cfkg42876e95a3bljiek1cf64a5b7hgd29385glfd27hba3je6k9i1c484cfgbi3le275j68ad9k1h6daeh19lkjc5i83f72g4b9c7lg25id1a8k4e6fbj3h4kleh29i6c7af38bj1d5g2chgj17kdb4fi6ae53l986kbifcjlh583g27ad1e4939hck1alb48if7d5j2e6g7lfjc2idb86eg39a41kh58iglf14dk2ca65h9b7j3e3a9gh6bfc4k2d7j5e1li81j5kdaglb93cf4e872i6h6hilk1jgc547e3d8ab92f37ehl25kd946afibj1g8c9fhdb76ac138le45g2jikj95lf7ehkc6184ida2b3g8j4lf16c9e2hk5d7gai3b58glf12ekbd9i3j7ach46f7ekh5li93b2gacj41d6876hil28kfd39e5cjg1a4b6echi24lk3abj97f81d5g5fdilb8g61cae49kj372h1ekfjdah9386i47cl2b5g5a4jl17g6bcie8kfd293h1fihl3ajb625dc7g94ke8198fg5djib42h3cka6le72ghij1fad56bk7l8e3c496ejhl1dk943bi8g7f2c5a2kigd1aj75498chbl3e6fagldk2i8e63ch75bf1j497befj3ik9126hald54cg8549lj38di6cakb7hf1g2eacehj57kg326l984f1ibd3j7gf4eb9582cdkhia61l9b6le8gcfai2h34jd1k758a9kl17dc25fbhgije6349kfelhgib256j874d1a3cdgaic2el8145b3h69f7kj7d98k26jl4bih3aec1f5g2i6jaecl8h4597kbd1g3fajhlk3bge569c287i1d4f9lakf3dej2b6c457i1h8g3ahld27k85bgcei4f1j6927ebg15k9acdj3ihl864f3dblg67k9eifj2c481a5h3hdle75ca92bf86jk1i4g196gi87jd53eblfkach241gbjk289c34dfl6ia7h5eakbdj14ihe6382c9fgl576lfkg2acd4389hjie1b57b9ihe8fl4236ac5kg1j7d1j8ki67l5ed4hcbaf392gdj8gh6clb724f95ki1e3a4gehj2f8dk75a3ib61c9l9j6fi1gkc2abe54hl783d4kdji17ac589gfbhl2e363dlka1gjb2456chf9ei872iahl1ekc73594dgf6j8b6djl95gak471ih23cbe8f9ihdfa5gc6b2k3j8e174l4f9lg1hai328d6jek7c5b2jglk18hd34ab69ec7i5f1bjkh85d6ic3e29l4af7g3f4clbgeh6k2a59ij1d78936kf14hg2a7bdicj5l8e2i9lk3bcj845gdaeh1f67397cj1ki6ad5ghe842lbf5k2ja3hie961l4g8b7fdceabif4clh163d59jg7k28b9dkhf6je48cg53a71i2l4e3jf2bh9856adikc1l7g4belj7di81539h6kg2acf1agkh45683f9jbdcl2i7e19akj4bic875f23le6gdhcbeik5jl62fg948da173h2h4kg6ci957eb3jfl1da819akl82jd347icgbh5fe6cl7jh1fe43a968gdb5i2k7i5kl4gce296j38bd1fha1agke5jld6427398ibhcf58jek1l9b237f4dgi6cah3kafc1l9bh4di85ge2j672jhfc1lei865d3gak7b493fdkg5ecj721l6bih4a896b4ik7cle5jh982ag3d1f3f8ik1jhdeg4l659c2a7b1jhfb4eid5869a7gl2c3k5jcli1bged73h869a4k2f359ik2dlj461caehf7b8g1igl96hje3b5d2kcf487a5cjdga9fb783kile61h244d8ki2ecb137gfhj9a65l4j7lk1ga8325i9fcbhd6e1k9lg4bei25ajfch6387dacbjl27gi1f4k6dh9385e56ilh17k4b239ajefcgd81e7lg65fj28cb4kah3id98delf1gi7436c9bah2k5j8edjk2ghl37ba645f19ci986ek3cfd274a5jgi1lbh3e6il5jdg418c97hk2bafahgjl2ki4375bd6891ecf4f6jl2d9h7cbg5aie18k33hdaj2blc879g1f6i5k4e1lhig2bkf56c74e89ad3j7jaki1lfg832d45hebc693eijg1kfc574l2adb68h92i7ek1cjb483g9hfd6l5a1clfh698k3a4g2beid5j79bkij2fga143cde6l8h751g8lc29kf346ae5ij7bhd4ljke19cd283g5h6b7fia3kjlh1bg845efc67d9a2i2g5bjalf84kcie7961d3h2jdgl39be47ah5k8c1f6i3jbkl19gfa8hi725d4c6e6iblk4cgj718a5dhf3e292ajlk16g8dchb547e3f9iagkbj2ecd359l487i1h6f4h9ki7lfj15edc68a3b2g8h6lj1akg7b2f5eci4d39c85gi72lh3abd6e9f1j4k39ijh47kc162ldgfb8a5e4f6lk2gjc57ai3h9e1db88ialkhjcg425976fb3d1e6lbhd1jei483k2cf97ga5af3gh1eli472d6j8k5cb95dhfg1bik764jlcae28391jahl5fgie64b87k92d3c4fhek52ci9d8j1l7a36gb2flij1bhce4685agkd9373lifk18djbeg7456h2c9a7j3lk1hfb4g6c25ed8i9a5acjb6fh3l84e7ikd1g29dhgjl13ei295478bfck6a3e9fh1dik5lbj76ac482g9adbj5hgic42k386l1fe728cjh1dfb936ke7al5i4g2jbflagkc749e368d1h5i3cgki2ahj9e4l7d6b581f8gcieabl5396j2h7d4k1f2jahg47lkb38d69ie1c5f48lheacki1267b5jd9g3f4g9lb68fh2i7j15d3caekjhbfl18ki326g7c5d4e9aaiegk2cf4853h97jb6d1l749ki1chf386l5dab2jge7i8fb3elgc4695jda1k2h4e7ab13g8k2cf9ijd6lh53ghlj59kb74286eci1daf8hbli36kef25gjacd19474icld35ja2gkf7b6h9e18c9e7f1glj56ba3i8d2k4hbdleg29fk734a68ih1c5j19ihj28gkbe564fdl3c7a3i7jh6al5c19bf8gd2e4k87bfh4kji65de29cg3l1a1fgil72hd4aje95bc3k682jhle1aik5gb9d8cf36745dkih13ceja4g6fl82b793jlif2hbd879e1a5g4kc69d3kh1fli472ja5cg8be65kgjcbd83216ei7al9h4f3lkbi7gfd965ehac41j2859hgk7af812di4blj3e6c8k7lh2ai65e1f3gbd4c9j6galj2dk813bi5e9f7h4c6gdci19le52ak387h4jfb2dakg1h8i9l7f45be3j6c5ekjb2fh9463icl8g1d7a27ckl3hfg5648daij1eb98k9hl1ec763af4gjd2b5i5fbhj4ei6da7l3cg8291k4bflk1cja765hdi8e3g29albkj2ceh361875gfi4d948hfk2jeab76l5cg91i3d1falj2beh57c93gdi6k48ahjki5fce6379l8b41d2g3chfie6lk178d94ag2b5j4hefg2ldk61jib97a385c64dcla8jk735h2ebf1i9g9c3fadkhe267g4i5j1b8l2gcfl1bj7835dk6eha94i8dhlg2c7a53491fie6kjb5bdhg1kaf2639c8el7j4i5jdlk6aie1349gfbh2c871eclj6aig548d2hfkb937198jl2gibd63a4fkc5h7e3bijl2fgk45e8h9ad1c761cegh3ajl792i5dkfb6483h9lk1fdg26ce4baj5i876ebafk8gi723h95cj4l1d178lh26gf93dajcei4b5k6hcdk4fle2ab95jg81i37486gj59db32fl7iehck1a4a5ek1fgh387j2icd96bl1d3lfigkhc6845a7j2eb91lkjh3fdi95286b4a7ceg4hdgi28lb5f3c7jke1a691haei2dkf8jbg637c9l458kclj29bi137h54afgd6e1bced59gl864a7fhj3k2i4f7jl1kieg29h3c8b5d6a2jblka5eh914d8g6i3c7f13gkl65fbi48c2e9dahj7a4hkg29lc7i6b8f5j1d3e4f3dib6ghc28lj75e19ak1giflbhkd2c6j3e7a59488jlhe3bi9146kc7fg2d5a4dble2ghf357i6cjk198a3gijh59l61efdc2ak4b78ae9cj18lh654b7fdg3k2i4kclf3djh681bi9ag2e573b7dl4j56i2gk9haf8e1c2kgld3f7i56aj8c4heb192hael1ijg475d8c9b6k3f1hjfl5ab8d69i2ce73k4g7hbfd1gc945ij3e8l6k2a5b7hf3eja2g4d8i9kcl161ek9f3ca527il4gdh6j8b39khl2gia864j7bdf5e1cl97ib2hdg1a4e5k6jc83f6dahk2jce873gf9bl1i455cfkh3i9l148jabed7g263bkhf1ljg95d648ca2ie7367jdcbeg184i5fak2lh92laih3dkb754ef68g1j9c3b9gcd6ihla2k5j4e178f36hgk19cj28dilab45e7f1cdkj6fg745al39h8bi2e3cdej1k9li5246gh8fb7a47lifd5kj31a9c8b6eg2hdk8bg79ic625a3fje1h4l2hlkd1jc84g675f3b9eaidc7jk16fa9l3ge2hi5b481lbkc7jhe458dia9g3f265jcli6ekd382f79ag1h4b3hkadi9l8674e52cfbj1g79edl1jia463kbg8f2h5cd49ef5bkl23agi68j1h7c1cfjh39gkd28eia5l6b474ijlh3bck9285aedg1f76289ga4dk751lcbjfhie364hdklicj7283a69bf1ge552jge7clb6d9ha14kf83i78ilf1dje264a3bck5h9g2l7gi9jdc1fbk35he4a682gfek8ah94536idjc17bl9e8kli6jc4g2d157haf3b2b8idajlg679ke4fc1h352le9g1cdf435kb87iaj6h65ikl39dbca7j42hg1ef85efdh4j6l839a7kbg2i1chc5kg16a4b8di9jef273l2cige6jkl95b847hd1f3a2jflg1dia79bk5c864h3e1djif7cgh352l64ae8kb9a8lfk5hj9762egci31b4d6h9li1djk435ea8gf27bc2f6gl38ej4a5i9khd1b7c5hfej3glb4c7289dk1ia64cgkb19lj756eda8f3h2i4l8jh19fgi36b5d7e2cakj95fe3bka42dli7g618hc49cigbdlka12j8h736f5e4h9fl8ijg1aec3d5b6k271gbli2khad956387efj4c1k9he78fg3b2idcl64j5a9gbkf6ehc731d24lj8i5a69bki2cl837he4jaf5d1g3dijh7al8642k5ebc1gf967blk1hei854fc3gd2j9a2lbjd34fae97h6kcg1i5819cjk2bi4a53e7hfg6ld84bigk1fea7c3j698h2l5da4ieg1b5k698j3hdl27fcc5kji2alg39d7he8b164f5hbea7dklgc2849fi1j632fdij1gel76359kha8b4c3kcld8aih21b697fgej451l8gf4bc6753aej9hid2k1klhgd7j829ef4icb653a3i7hg8bcj12edf96a5l4k69iaj7hdb2kglfe541c38498ik1ghe6baj5c7f2l3d1d9he6gib358c7afj4l2k2aej93khi546b8dfc1l7g3l8ch79bf16kia5jg2e4d2hcjk1bf9637lea8gid452dhle39ja1568g4bi7cfkhj7bk29cf853i46ag1del2jchi3ef745da9lbg1k681igjk7hle823c459b6afd7dlfc2eh864ib3k951jga1c9gk48djlf27ae5h6i3b3bdkl2ehi816f9gc7aj454kbfl26gh385j7aed19ic394jl6ihk2d7ba5ce1f8g3c8gj67bfi42ekh9d1l5a5eblk2ig4693fa8dh17jc6adkl579i2c3b4fhe1g8j5caij68l713dh4gbk2f9e1ealj3ckb8dig4f7h265914cje3ihk285a9gf76dbl1k6il2ajdgf9h375e4c8b79deh4f8jib6a12gl5c3k1dilfghjcb53a297k46e85b8li1fkg29ej47ca6d3h7hkli1cjb943ed8af5g26chldi1fja5k2837be6g493heji26klc5da489f1b7g37ijf468hba9e5kdg2l1c29glh8eja136ikcbd7f451k8ji3lce4fb956dgah2718gej37kdc45l2fhb6ia968jlh1cdg549i2afb7k3e4ihl91ajb235c8fg7ekd63efjk2dgl5c6b48ai1h971khgj4cl68a7ei5d92f3b5dhkg46i8fa2l1cb97e3jea4dh87cl251k9fbg3j6i28clk3aih15j7be649dfg2fbjg3ce8746i9had1l5k2j6fi1cgl834a9h5kbd7e9h4lj1cd732bi5eg68kaf3bjie29lf65hk4d8g7c1ag7e9l3chf146jaidk2b586dikj5ab9f13ge74lhc281hgel35c482jda96k7ibf2b8he1kdl479g6j5ica3f7jfld18g9i364h5bc2kea4lg7d3jec165ibhfk892a2k9lg15hjdc6e7i4f8b3a6gbaj29h7iefc48kl3d15698kl24jd1gaeib7f3hc58i9dg6cjk571ebahl4f325lbjh17ic246e9d8gak3f8j5kd3lfhb1ei4a692c7g4kgjlbaf9278hdec61i354bikj69al5g3ce7d82f1h4fghk1iaj275lb98d6ce36kfld9ca3218i5beh4j7g4bdlh7iek18f659ca3g2j4ibkl2hjeg93f67d81a5c1hega4fil92bc37jd865kiedhk58lc274bg6a31f9j1hclg4fkj3d297abi685e7iakl26e48cg95hbj1f3d3klij1afg842h56cd7e9b2gchk7il4536d1efb9j8a6fbil28kc145egh7j3a9d8hgck19ela2435idbf7j634dlg1bkie5fc8ahj296779efj1bl835gidk4a6c2h19bcg2jlh378d6eki4f5a4bdlh8aig365k2c791jfe1i6kd2lgb9357fjhe8c4a4ajkl38ch2e69fb7g1i5daichg2bkl165d4fj83e972b6fj8glha1479ekidc354iche6lk892da31fg7j5b1g8hf2jc463blad97ek5ie7agd69ib135jlkfc482h3c9lh6gj82e5d7aki1b4f6ejil1dha3k2795cgf48bf9hil2cag534e87db1k6j2gfjl45ae7cbid8hk39163fkld4aie2857jbg6h91c5c9egkdjfh34i6la87b123jh9i45kg61fbd8la2e7c2lbgh3dajc15i6e984k7f1j6hicaf935lk7dge2b485gblj2ehaik3846dc1f972c5hi8blk1f3ajed96g47dj9kh8fcb376i14ag2e5l3h7gj15kcbe849i6d2laf5jeck4hl82g3fd7ai9b1685djg1eki3f9627ha4lcb6ckge1fj5h49ld8ai3b2728ial4djc175ehg6b39kfcdfklb6ji81579agh2e4327glc1eb69a483ikfdj5h9a4clbedik5hf27gj3816f47gl5kje132dchab8i962dgji3lkc796a5hb81e4f3a9ef1hlc572ibdjk6g487ec8l6gfdhajk429i153b5g4hl27kd38fb9aic1je679lig1fka54cb8jhd3e263eajg2fb9h845dl7i16ck89blk1je743da2cih5g6f4j6ec8hig329da7bf5k1ld65gh24lk893ijefc1ba73fhaj1blg27ck59i84d6e7kdfg14lh359iae6j8c2b2ibgfcaje349867dk1l5h8dkej45li16ag2fh937bc7cdfi2jk861bl39ae5h4g1lgki3daf75894jeb2h6c4ijdc19fg8e2l5k6bah376a7kd1ci5423h8lgjfbe95idfj2l976ecg4k3b1a8h29hji3ekc6f584gdb1l7ab9cgl1kh8235efa7ijd463jgak1ble5629dc7h8i4f3jbha1idgle547c9k26f8cjdkg19f5a27i4bl83e6h48dhfg9kb1i6l75ac2je33ekgl5fjh826i4ac91bd71jlcf29abe63g84hi5k7da58dh6eci42lgb37f1jk9bg3fh48jk219e57clda6i6keh9ilag415c28bf3j7d9fehi14lg5d6kc78b2j3a2gehk39cd517a68ibjl4fe79dj1ih364gkabfl582c6lgjc2e8b7fdk3a5i194h8ibal53c92ehfj4kg1d676kgid2fle378c49ja1b5h9b6ei38fk5d4calgj1h271jche7agi248f3k6l59dbh47jl3fei1d6kag982c5b9gklh1be7436i5ajc2d8f3aejd17h9826lf5ck4gib9jaehcfl812dk73gb564iba3kl1cie57hj298f46dgcehlg16ki758baf294d3jfcalj3ehb412d975kg6i8179ljb6eh3c5f8agi4k2d84gjl2kf7a6icb9dh1e535kdfe1gci42l938bh6j7a3e5lj29bc64gid7hk1fa82kegi14jlhb7a5d6f389c2jhke49bfc65lia871d3gbhilj1cea253dkf48967g1e7bl3ahg289fkcdi465j7bghl6fakc82j43e91d5i6dfka3jie498g5lhc1b27bghij18lc469e5a7f3d2k7d9fi46gb13akhcj82l5e2bdkj1al843efigh67c597l6kh15idef4gc89a2b3j4bdlk18cgh65f79ie2a3j7i8lh2bdc564k19gf3eja8dake9fib352g67lj1h4cahekl29i8346j7gfc1b5d8gkil1aje523d69cf4b7h2chef1dil436kb79g8j5a37afc5klh1649idegjb283ckfj2deg8l9h6aib15473cagj1lde24586hki9bf71jbca3gfel49i5h8k2d761f4jl3hgbc5692aid7k8e3c6fk9iej74dh85ag1l2bbjcik2l7h318954eag6fd3k9jd5chfe28lb4761iga795kl6cei3dfh28jg1b4a1fgjc4blka35h7id9286e3ejdi1lk9265gfbhc4a781hekl4bia7f2j6c8gd9354ablh29dg631f8kej5c7i18jdh59ea267i4gfl3kcb3akfgb7jl12de6c8h594i2d5fk1ebhc869a3li47gj1jfhl39de6587kbcg2a4i57klj4bgf1829dace6i3h7idkj1ble6h853f4gc92a2f7dg1c9a358h4likjeb61hjla3ec7bgki264d5f988h9fi1bk7e32l6jadgc542fhkl14e69i5d378abjgc1ckag2eh96j3lbf4id8571fckl94ih6d7a3e8b2j5g376ihbakj9c2d45gf18el4dfelk5h3gcij2697ab181hjcd25ak3gf97l4ie68bibalh95j782cgd3kf6e147lcjk39bf246eahgi1d854iegf1clk3abj65dh89273deil26b81akg57cf49hj2cjkd3fig164e9alh8b574fldj26kg8a7i9bch3e152g6ci18bhda4k37jl5e9fai3k9d8ej526h74fg1lcb2dbci39lj1a7ek4f5gh8678bkj5cil2f4h1dge3a693eadl17jif4ch689g5k2b9kihg16lfb52a487e3dcj3i8gk1dlf465hae9b7j2ceb7jd2gck5a3f96li1h48bhlgk6ajc325d8f791e4i2bikl5djf183g67ha4e9c2gek73hlb6c4j59i81afd435gk1fjh879i26alebcd4i7bj189gc32e6fhl5dka6c4lh1abg27kj9ide8f35ea6kl2jbh45ci7f8d9g132ehic1lg746akf89b3jd55aklj1ige72bc896d4h3f8akiclgj6297hdf5b14e33kdeh1jlb6c4a8gf75i295b8eh4ig913ac6dkj7f2l7k8fd3algh62i9bje154c2jeci16gfa79l8d4h5b3k16djl27ei458h3afcbg9kfdkjl59bi862g7c3a4e1h34hag8cbe6l7925kd1ifjhf6kc2ajg431di79l58eb2dfgi16lh8c4eb95j7a3k2j7gl1ihk586fbcad4e398ldgk3if9256e14jc7hba1lage4hdk583i2b7f9j6c7j4kg1fli3e5cd6bh29a86j8ik2hgb473e5fla19dc2hfljeika8b4697dg1c359lcjb1ife524g37ah6k8d4e6gb5kdf1l2j8c7ha93ia8ejb6dfi5319c7kh2l4g1i4kl6cbga2hd85jf3e97dj9ki3lgc48be175h2f6a3c8lg57hd294ibjfa1ek63dcgj47k962hl8fib1e5a49flk58cd236ahej71igb3icle1ahkb27gdf864j5958kdh2gic79be3f4l1j6a4jehl36k92f17id5cba8g8dfek2glb674j1cia3h597ialc29feg5j83bhd1k642jigfd6e814ah53bck97l6fchk48a5b31ie9ld2g7j4l7kh2bj835de6iagcf1979cikl6f42h5g8jad1b3e2edlg7bjk45ah396i1f8c874gh1clie6kbadfj39254hifk17jlb3g85c9a6d2e3a8kj1ilb625f7dce4hg9fa4kd2el95138bc7hig6jghefc1dla63i895jk4b276jglf1ec84kbi75ah39d22f9ik1ale537h6jbg8d4c3j6ic5ldb42g8fha91ke72hagl1ide67bjf4kc5938189hj3dgifb4a2ec67lk51fglb2ija735hd96e4ck8ag9el37ic258hbk6f1d4jh7iel16jk5dac4g9f382b1e6kg2acl58hbid9f3j472eckh16jida49357lb8gfgdilka7bc386j24eh1f597ecdi2jkb136lah8g5f499f8kl1ihd4ec5jagb27366j3ci8bdka21ge9hl7f548cfli2hk16j7g349d5abei63df4lg9215ekhcbaj788dhfe7bgl241k569j3aci3calj5dkh948b26if1g7e1i6lg9bc8a5ek4d7h3j2f7kgjh2cla83i46efb159d29alk1eic364b7fdj8g5h1kdei6ha8fg47bl5c293j6ibj7hagk231d59f84lec396ik2hgef45djbc817aljgak85elb961i4fhd237c6d89f15ebi23laghc4k7j5dbja49ih713l8cgf6k2e1lehfbcjk523i847g6a9dhf9klbie4513c268jad7gdhgli83b57jfc246k19ea95hej2aik8g743cbl1df6ad4jf27k6i1ch83eg59bl486jl1akbhedf5cg9372iab8kf9egl3517hij62d4c78gkh1jdl235b49aief6c1iegh2cd635aj7f8k9b4l7gejk29ihafd8435b1l6c2dekhclfg645i3a9j1b783g8kf6aedi21l5hcj497b4hegj1cfa956kdl8b3i27dcejk39li725abh481g6f7d5ke1gcjai284hl93f6b2khij8defc16g3a4l5b797abkl1g8j243e9fcidh569fjgl2cdab5e637ih1k481b9kd8cgh657l4a3jfi2e17dhjb6kea82cf9il4g533i8l9a5gfje7b2khd1c643g6bh9ail512fkc7j48ed3b8jd1aei476fhkcg2l596lgdf4hjak53i7b9e281c7hkli18e6239g5adbcj4fdkalb5jhf371e4gci29684bj8i3c9g5d7h6lfk2a1e19akd2bcl53ejf6g748hi3a5lkhbf4d6jgc8e91i278b5ij1chk943e2l7g6dfa5d6fh2ajc39eg8bkl471id7klb48ei5g3692ah1jcfbdghj58ki2l649f3c1a7e3fblk1gd54eah7icj28695fcli29hg836b7dea4j1k4ilf81jca325e96gb7hkd3aikl1cd9b64g2h8e7f5jbk4ce17jf63li89da5h2g5dgic1ejh324l7fba8k693dalk2jbg4cehf9578i1618lhf4bje26ck53ad7gi9bh4gj6di3c5lf79e81k2a9j5ke2ahf736d8cbg4l1i3cjik1fl5b9ah678edg245djie3klfc17hb8ag2649h7ile2dj4938kac651gbf7bcgla8kd1e9536if2j4h5fej928kd1g6c3lib4h7a3galf6chked4ij9571b2835gjk1alce7bh62894ifd39hkj2bif651g7led48achcigf1bdja53l947e286k4h9jid8ka371ef2gcb65l8a7hi1gdl24be9f3c6k5j5l7fi1hedkb3g89j6c42a4e5lk1ci8bh6df2j7a93gaj9gefbh6853c27ik1d4lfghdij6kc132b4ea89l573h7jkbacl265gde891f4i1dble3fc79a2hk5gj4i68d7cbh16eka25g89fl3j4i7egjkbchfa8d2156l9i341jelh9kcfbg74d82a36i55e3k72hgdai6blc8jf9143f9ld2jh46kib5gca178e5a8flbjg61ie72h34c9kd1lbhk9ic56g3f28ea47dj2agib4lk85d9h3f6j7e1cbhifj5d7l31ega48c2k69hl3jkb2e65d4i79cf8a1g6ljfb3ghe285k4c9i1a7d269lg3bfd45ekhcai1j788eidh1c9kb46g2jfl375a6ajld39ig71fckbhe25484kdlh57ja368fbicg192e3kbhl19i52eda68cf4j7g6g9af4ehkl13cd8jb275i3kdce27il48ha65j91bfg4c9jf1ka8276b5gid3hel758li1ke43fbj9cha2g6dg97li1dbk5e36ch2f4j8a5ifkj34hgb17e6acld92876gkj1cle38af4idb2h591hcjl2eka567f4b983idgd69kf1eg7243l8j5ichba2fljk1chi75ge9da83b64d7bke18gj462i3f9hcla5jd7fb3ak9e28lh64c1ig51a7ke28ij45hcl63d9bfg3hilc15gj86ef9b7k2d4a8j3df1ikh5b97g6ac4e2l6jil93ac8k51gh4d72febjdail1kfe4627h8bc3g591k7ic5hgjad4b6l2839ef5hgij69bl8e2kdc3a147f384ga19dk256echbl7jfi1abcg56hl432i97fkde8j5legi3ak862jd9bcf1h47ad7lj1ebkf35h6c9g2i484ecal1kgb976i35hf2jd84l7jf3cei258kg96b1hda8bdhf3eckg9ij62l74a156bfil1aj847de5cgh392k59jki6fl73a4b2d8c1ghe1kiljcgha457df9862e3bec9ij2fld538a47hb1gk61fkij2glc376h4ead5b983fakh2edj461g87ic5lb93kehg58i947ab2f6d1lcjdb3gi72jcf65kae9l184hca7id2bhkg35e6l9j1f842djfg35hcek8i167l49ba19hik5gac74b86led2f3j4j9fe3ghb8k2l576c1iad2fdhc7kjb3l5e9ia61g48gbdkl3hc9251fa6e84i7j5e7lf1ajb29hgkdi64c389defg8bhac12k45ij673l6gfdk1hcbe34i57la289j4bhgl5djcai1e32k97f865hidf1ce782394kg6jabl2jflc7kdai63e58491ghb3hick8jg74l5bd9fe1a265j7gl1hif2ad9b6e84k3c5bcik2lfeh31a784gdj694dglk38fc71ah6j9b2i5eci7hj4fkb312da8le9g56ig8kb1fcj624lh79e5a3d4l5hk1ijg39f8bde7a62c8bhjg73fl4a2kide9165c1g8fj5caib94d26el7k3h3dbgl18ke4i6h75a92jfc3jalk46ih291d8cgfbe577jhlc3ei8561a4fdk2bg91kifg4bde5j297ch86a3l2afkl5iej763h48bg1c9d4d7kjihac268g9b5f3e1l2elgk3djihbaf57681c493jaik1dhcf54b297e8l6ga6lif2cjdb3h985ge1k47af8ki17g963ehc5jl24db3jgl96kfi5cead74h1b284hlie1akb653gc87j29df6acjl87hd34gb25e91ikfcfhlk26ji78ae539db41g4jfle5bik261dcahg893778bjd5clk342hge9i1af676g9k5bhc241edifj3l8a1hekj53lab28g7cfi4d963cdag4hlb682i5k9j1e7f9jia61hgb753ekd8f2l4c2dile18gj9c4h56ak3bf74ekli2df9753ca6bj1gh8fgdjk41lcb75e36ha8i299djlkhbfg526ca7ei1834589lj1hke364i7fac2bdg48cgh26lab15e7jdi39fk1b8lkihj7364dc5ag2fe9c9bkl7dg5216af8ei4j3h5ciek3gb7846j2hdf9l1adkbjf64gha52c39le1i782j6glk4eh738fac5i19db4k6hi3bl98jde25fg1ca77l9gc16haeb5k4f8j3i2dbjklg1caf32498hd75ie6dlbgi2c8j147kef96a5h33i7lcef9g548k6bha1j2d3k6lj15iad74e9bcg2h8f1lhcb7aig235869jk4efd6gfjd39kc45ea87hl2i1b2abhj78kc465i39fe1gld3hckia8de62975fbg1j4l5c9je2fik31d6b7al8h4gei6bj3kclf249h75a1d8g1j7ki2df46g8cb539ahel2idkg7acj684l39ef5b1h1f6kc27ileg495bha3jd84filg1bj7e9dc86ka253h19ihl45dfe72j3cbg8k6a4jghi26lk389c1a5d7ebf96hfi2cgab5kd3e7l18j48eikf3ac924b6jdh75g1l2d5ia3c7l8h1jkegb6f494a8gk25dh176lc9ji3bfe2a8lk497g51bechji6d3f397gih1lc65badkf48e2j9dalk1gj82ecb6i5h473f1g5ieb7h3d426lkac9j8f1iclj24h8e59f6bkg3a7d5f8gj2b9l63dc47kaei1h8ajlh5g973e1kb46fdc2i3dbjk18ae4cgl67fi2h594d8ce3bhk5faj769i1l2g3f9khjic516bl74ad2e8gal7fi2j8ke35b496g1chd9b7gl1edc3j486kif2h5a2edgj1bilk73f98hc456a3fdhi6alb152kc8eg479jcdalb2gijk45h36891f7e3fdla1khc9g6852ie4j7b3acli7bfh816d2kj94g5ed7fek3al8156b2g9i4hcj2h5jf7lke4cba69di1g38gbhfj69i83adl2ekc54173f9el27ih14bjc68kdg5a1hbke38ifa25g79dj46cl37bgk6djc2e4afl9i1h584f8jgkbla213i57h96dce2dlhk18ea364i7g9f5bjc5kcij2af9386l4bhg1d7e8c9he2blk5gi43jd71f6a1gdlf4ije62hb5cak98372h9jbg5lic43f7dae1k686bdji1clk52794fah3g8e49hij1egl26c8bdfk3a75698lf2cjh743kdiba5e1g37fhk2i8l9e15ag6d4cbj4fajh6dlk751e3gbci9822ekhl5bg3j87d6fca1i49iejhk2af3165dl9cbg7482icjl47h6ba9ed5g83k1f7idjla5bce14f96kh2g388d2jk4cli7b56ahg91f3e2hble69kc4a1jfi8g3d575j7hg9efd3486ikba12cl3fahg18ld794b5keic62j695da3hl712figcj8bke42bckl5hf847ge6jd91a3i9bfjh1di8364c2lag5k7e17bcl38eghk2a4f9j6d5iai6gl2bh5jc4kd87f391e2lick6dhjf43ga7b81e59ia9hj1kgc634l28db5ef74fkdj67g832bl9hae1i5c1ldgkcfj42e7i69ba3h582kjil3adfg51h869c4eb74f5kl17aj36edbg8c9h2i4aelk58f9132cig7hbj6d3jglc78ie21dhf9kb465af9e8c6kl7i13h45aj2dbghcblg15ke429jai687f3d7i9lj1ehb382fc56k4dgaafglh5ij879432ekbdc163a8bi4hle7d6g59cj1f2k1eklga2cid4687j9h3b5fafdbh4gel958ij2c71k369fehk1jg457a63dlc2ib83ickj24f8l6eh5b9a17gd6d4bk25fl7hai3cgj1e983cjfl1kab25976ghi4d8e5idkf3clg4j6h7e9a1b286g5ki1dehf97l4a8b2c3j67dkg48jhf91bl5ia2e3c8c4gk2ilb3j6hd5f91ae75ibjf1cek328a64gd7hl9bl9ci7dgj681e3kha4f252f7hi1eld6b3c589g4kaj7ckfg2had139i8jbe6l453c7lgaekf51864dih2j9b2khli1ajg35cf67bd48e93e4lg28kijf6c7a591dbh2hfdj37l9a64g5i8b1cke3a8egbhfc462j79ik1l5dch5kl7baj268e39fi1g4d4fehk2jbc168d7ai93g5l3hflg7kja2e1db8695i4c4kefj28cg379i6hba5l1d6d9kj78ia42clgfbe1h357dhil2kjg465e3c8b1fa93dcli2j9a86fgbk5h147e4idjg1hce75a638kl2b9f2a6ig17dk3bjl8fhc5e49e7gfj89dla12h4b5i6k3cga6cj37i8915hklfe2b4d5jdlf6gi8ac273heb194k5c8li94h613f7egbdaj2k1dgjh3fkc2b5e4978i6alcfeik2jg8916l75hd4a3b57fek1gj4c96ibald2h381d4li26k75cgj8h9abf3e1ilfd3bck742e6hja8g59179ilfjkad468e5hg2b3c2d8ilbakce93j4f5g6h17dealk2gcj67b45f9i1h383g8kh1lia2c4b7f9e6j5d6a8jhcelg42571d39kifb87bad2cih31k65je94gfl2fehj1blg456c3ik78ad9acdjk1bli593g768e2f4h1afib7lje258k3hcg4d694k6lgfahd28375jc91ibe6aklj3dbg45fe97ci2h187lgij1ek3c46b9dfh5a2867gl815kd3fhaceji294b3adkj7i9lb14f256eghc83kdfa19lh26je47bg5i8c7a6kl8jfcb41h5i9d2g3e1l6bjg3de825h7kfc4ia99ehij6a8b423k1dgc5lf71ikjh5bef3acd29g76l48dljhf46ga597c28ik1b3ecfgek5hia32b679jd1l487idhk9a8g2fcl36be1j454ehkc17li639afg8d2b5j69clg2bke184j3df7a5ihg5aij1ced467f3b982hlk659jh1ifa342kglbc87dedjgli2eh631ak748c5f9b47ckg69di1e5b38hf2jla3keld2cgif5a84h961jb72b7fic4jk3hgl1dae695829bdh4fkga57i6jce1l38difhl18g9327k65cjeb4a4fbaic5kg2l3hdj69178e2hgci38laf4be597k1d6jek8li2cg754fhd3ab196j9kijg18l5ec4a3b7d6h2f1dfhl3eji26ag9c5k478b2f8lj9bki1e4a57dh6g3ce58lc3gji97hdf64a1k2bah4bk2gf8dl35jcie1679cjhik38da746e95lf2g1b8g4lj5di93e2h17cfkb6a1i9he67jlf24g8adcbk35ji5ld46cf738h2g9k1abe5edjl1fic26a97bkg4h383bfhia58c2edg6jl91k476laik2gj7391bh4f8ec5d86jcf15i47a9dblek3h2g2lead3icf6j594g78kb1h5g8ilabh3179k2cfj6e4d8gdlia7h21e6k4j3f5c9bjc3kl1afd754ei9gb682h89fhl1gbk254d7jciea36568fgbahi3elj2d9k4c175cfdk3697h24bgj8a1iel97ife6dkg241j5cahbl381akgf47ih2d9e5cbj386l2caki58dlfg6e9hb71j432e9jk1fic67bl5ad84h3g2kdjl1fci64hegb8a73596dalj1ie9453f7gkhbc824i3jf29ag8clb75de6k1hejlfc28i3d51a67hg9k4b9hbfl2gka537ji8ed1c643hak82big164l9dfc5j7e378il1dhk694g5cba2fej56fhg3ckb174e9ja82ild38kif2bhc751e9ljd4g6a27b9j6kda53lecfgi1h4818bdi37lh54egackf692j1egfd2blc39aji84h5k762hjgf1kd863b9e75a4lci4edjh1clag6398b7i2k5f25ekiaghj14cf8l9db736ecfki1hjb462g897l5d3a3a5lh78bd41fc96kjie2g2begh7afl3d9c68jk541i4i7k81cle352gafh96jdb2i7kj18le4a5f69hcdg3b2h8kj4c9d3f7ebg561ali2hdjc1gl84f9e6akb3i5736elc18f479ab5gji2khd4c3li18hk26eb59dg7afj29gkl1bcj753iahe84f6d2clkf3bjg485ida9h1e768edgia57h3b2kl46c1f9j5bcfh38kg41ij7d9l2a6e379kedcil256g4jah1fb8fdblg6cae918j5hki37245jkgf3edia14h89bl7c26efdlj6bhg235a48ik1c791d8kl4bjg257fha9i3c6e4cbgj15id32a6hfel7k983dhlj2ak865bie7gf1c491bajk67gdl52f34ih89ce2b5lg3jhfk74c98e61dai4j9hl2di537feb8a61gkc5jhli21fg3a7cb8de694k4ahkj85ie1b9gc6ld3f2739gjf148b76ihed5k2lac3chjf65ie417b2k8ld9ag92gl71ehi583jbdfc4k6a4c9ij26eal5fk378b1hgd7dajl58k461chigef293b4hdjg2bel186k3cfa7i957cgil48kd2f3j5e6h19baij5lh6bka837f19cegd4249djablge651h87ci2k3f97fah1jkb5g462c8dle3i3iadf28le7c59gbkj6h141l7jk2fi9abe6c4dg583h8jeki2dl91g3hcbaf46751i9kj5ehd427ca6bf3g8l6aikjb2ge5f8c497d1h3l4e8gk5jhl126f9iac3b7d4a6il5kec19djb3h82g7fdgfhi6ek9347a1j5c8b2l8ealf29ig13bc76kd4j5h9kbif58gja43chde62l173fcgl4ijhb8591k6a7e2d1aglj6df8352b79ck4eih1hakj7df9352ie6gl4c8b8d9jh36fi74bc2lgk5a1e2a7he6gkbd91i5lcj3f481h8igbfl2d79a5cek3j465i6khc9ed73ag2blj841f2h9ik8gcl754e61fbja3d3l6kf1gjb92dh587e4aci3ichf1jlg7ba824de5k967hkjf39eg54bl2ca81i6dcf4il18j63deb5h7a2g9k4dlfk26je5cia39g71h8b5lfgi14bea2jh687k3d9c8glhf4ejak95267bd1c3i3fcje5lb4g78i961h2kad4hclf7dj821693akg5ieb38afl1ik9472g5ebjchd6gkcai19bf4e5h276l8d3j1bcil2hjf359gd4a87k6e6jbfd2khl1347cae95i8g2c9ik1dlg564h8aef3jb72ebcj1ifd6a97lg584h3k38hei17lc2d6gbjk95f4a35aik6dj82bfec9gh471l386gla9di2khj5b7f1c4e6g7kj15lchaei4b8f2d392eflh18id64kcb7gj593af4ilk7ejc39286ba51gdh6a9kh37ge24cd8bjl1f5i2b9di4fkgl38h67ac1j5e1fgij5clb623ea84kdh797akjh3ic9ef4b2l6g185d9fgbj3dkc8alh26e7154i1kefg2dcaj96b57hl8i34572kh1gjfi4983ebcal6d2f8lc4ihj673e5bka1d9g1bkja7hle63fc2d9g485i6dblj2chfa93g7k5e1i488idbl29fce63jkh7g541a45bhi29lg37afce8d6k1j7a5jkdlbf642c3ehg18i94d9gl13kif52h7ecj8b6abdklf1egi4829ac6h7j534efgl15d7k26i8jah3bc93hedb4glfci8a26971j5k1hdli3cka968g25jf47ebfb4jl27ghi95a6dce1k832fhjl1gi948ac7k3db56eal2ik1hgc4d5jfb987e3668jil15cfk92d3h4e7bag3l9hk17fg245ejaic6db89jekl1dhf74aig56c283b2aeji37gf965k18clbd4h5ikba6fjd318c9hge274l9fgkh2elj1d576a8i4c3b39jgb2clfe58k6hid1a471cglh28jib4fd5a693k7e6dkli1cbga43j57fe9h28c7akd16jg39ie48lh2f5b1bajfg8l9237d5hec6i4k5b8jh19lc324kf7ige6adafeg748k9563j2lci1dbh7g3ad9chf168l5ekj2i4b8jcli1fkb25674da93egh49lfe15gbk8hc2ajid6373jfgl1cki6a5h2ed89b47cb5ke64g9i7la3d8j2h1f4hcik25ejg39dalbf18764cgli8jf751dba9ek3h265c6ke2ldf4j3h8gib1a794jelk3gi569h7fb2dc81a2bhgcl8kf734ejad9165i2hdji38ea7gc649fl1b5k6h4kijel58g2bd79c1f3a8e9ki1dhj4cfg5ba73l2667egi48fl512chdjk3b9aajlkfc5hg3476i98b1e2deh8ib4jk93gda567l1c2f4gcif27da13ej95lh6kb85bdfl2kij743h6eg81ca9f68lc1gej53h92di7ak4b1fbgjcil9287e56ha4k3d4f8lh3cg6di2j7abe591k6gbjih9cd48el532fak179ghia48klcde63f571b2j2eljk63gc954h7ibf1d8a3hlie1jdb486ga79k2c5f3b6khaeg8c71i54df2lj93d6ka1ilcg4jh8e9b5f2748caebkfih91j637d2gl567ieg5bfj83ldka941h2c3hcji2kgb58e79f6l1a4d4dfjk38g712hie9l6cb5a1f3gj6iah4e5l7kcd2b8925eil48jh6gbc1k9f7d3a2dlgk1c9ba7e586ij4f3h1ljf928hkae4c7gbi3d6585jfg1kcld93hb76i2a4e6dfgl3iab498ec5hk172j8gdlh27ce364kiajf1b598afbj5idh3e69c74l1k2g6k9lj1dhia54c7geb2f836acdk5lfje49ibh381g271e2dajg8i69b73hck4l5fbj8kl2dgec64f17ia593h3c9jl1akib6f85h7d24egcf8il2kh9763e5bjg4d1a5cbgi2elf384j1hk96a7d5fibk43j879eg6dcl1h2a1abjh5kl942fcdg6e387i8kahi27lf365e9jdc1b4g7af5d1kecb8j649lg2i3h29ige7hj5d46k3ac81fbl9bcgj18dh764e5lak2f3i3hclj69kd245bea7i1g8f4ebcg1ida759l36hj28fkfk8id1he9b37c4l6g2j5a4cehl18kij53g67a92dbf2kd9c1bef83gl47ha6j5iclagd18kf3e6h4b592ji729dhl3gki874jabef1c56geikf17l42b8j5h6ad93c4ghif5bda716ej89c3l2k1b9kh5fle2j6gac784di33dgjif8lk125eca7649bh4k98l2adf3ibe7cg51h6j57dcf3bjh284l6ega1k9i1f7kl3ejg4a2ich5b6d983jehi6bda497f15gk2cl84jahl2kge835f69b71dci6gfjl1bia3d8hc59k274e498cl2jgb5k7f3dih16aee7cgk29i6435l1dbh8jaf36fgl2hc418k7bdji5ea9db7lf9ejc4h2ia65g18k34fiea38bd672lkg9h5c1j4cbhg29ej563k7laf8i1d5abilfde6147h3kc82j9gaf7gl14jkd6385cie2h9b18jki46lbf5ahecg92d372faik5gjcd94b387l1e6h2g5fki6jhd81e9bcl47a35bajl28fk493i6edg1h7cibdkl2jg6c89h4fa73e155cklj1ei6f3792bhd4g8a58bik17gl2hea6jdc3f495b7ef29ih4a1j6cdk8l3g4fgbh1el7c85k9j3i2d6a59kif2gle4h8c37jb1a6d8i6jk259e374hflag1dcb9l7ihjakgb32c548e1f6d1cgkf26lia7h835edbj49bj8eh74kdc35fali1692g4hdaj1kfe26893cgl5i7bcdkle29f71j35gha8b64i49dfli6hc178ka5gb3e2j1cfkl4aed9b3826ig7j5haj4lb38i91c275fdh6keg2fbjk1il54a386hgc7e9dhjdfl49ic2agk38e61b57e9cih1jl54627dbkg38fag8bkh29j7i4cfl5de1a36ci7le648a1b5j3gdf29hk2dhal4gck6i5ef39j17b8fdekl29i6c8573hab1jg49bjig28lh4d5ce6af371k8ljfe39dk746i1cgh2a5b2fjk98dlihe1a6g7bc5343i4jl28ekdbaf695cg71hghjik1al7d84fc6b9352ecflkg1bdi73aj85h46e292jglk7ahb643f59ec18di6eajk2ghd943if57l18bc1j8lk4ifc275h6dgb3ea939gki1jda58ce76bl2h4f4e7hl2cka69jfb8dg3i152l7fghdkc3459a8bj1e6i37ekc189hbd4i26fg5laj1gefh4jkl3957cba82i6d2cgkh89lj13ib4f65ae7ddhgkfi5b976j3c24l18ea4d8jk1bgl657e9hai3f2c3a9gl1kj764cdfbih285e2fekc1bj3695h4ali7dg83h9fj1dc8a2gike657bl4ahcjk8gbl71493i6d5e2f3lcif6kbd5g274ja819he7icfk15ag8b3e269lj4hd2kigh7bel5619c3df8a4j3cglk4eja1h5d97862fbi3k9id5fg7e8hl26jc4a1b2hdji16le53fc4ak79gb85hbcf4dlg729e836j1kai1jckf2ieda75l9g8b3h642bikc9lhj51ed87fa3g46ecghj1kl9348d65a72fbi8ecij4lkh912gf7db3a5627fel1bgh8c5kj9aid346dh7jk1cei946b3afg285l7hdlg8bkf451i3j9e6c2ahkije3cb781ld25694gafbe9ac46ik1g58hf3l2jd73gjfl28d9a57h4cie1bk63dglk5if94e6a78jh1b2c2geij1bhl635c4f9k8d7a3akjg2bli847h6cfe1d592cgfe5ahb137l8ijk4d69cbajk5dgh129768ei3l4f4gl9j2ahfb3567dke8i1c9jckh5ea84f7g23b61idl4hkdbe7flj2583ia96c1g4f7bi5ajg136l89ke2dhc59ejl38igd4bc6fak2h174hleb76kgi5ca8d2j193f38gkljhd74e1ifc5a692b4gehi5fbjk61a9c782l3da6dif3kb5e2h4ljg71c8948aih1dec637b5ljg2fk978bhg39ad1c4i5jef6lk25celi3bgh971k4j6d2af81b9gc4ij83f6d7lak2h5e4g7de1kcj5b3i96lhf82a1hlfk3bd9457ce68agj2i4becf37l62adjk98h1i5gkahid18fe743j6g9c2b5lbc6hj5gid418kafl3297e4bjlk25ia9e1h7g6dcf383gfjk29ha5i6e87lb1d4c1bejlkih426ca39gf5d781cgfj7kl9456ibh8d2e3ak7dgl1ifa52498ej63hcb1jbhk3glc297d6ai84f5efh6jk1cibd3a759ge4l286ahjd49ie3kg528cl1bf764jhf2ika39b7g5ld1e8c57dji3lhk18gf4bce2a695cekl1g8j4769afib2h3d3icgk2jdh5e6f84al1b9736jhk5f9d4bc7aleg1i288bhli5fkj462c7d9g1a3ekg8lf17i35c4baj692edh4lafi8edc2j6b795h1g3k1idkg2bfl35hj6cea79845hcaj368bd4gi17lf2e9k4f8ik19ebh35l6d7gjc2a4j9ek5gfh3ai81dcb6l274lck8j9ed5b3fi1hg2a67f8agk45cb2d6jilh91e73b9hif2egc347l5a8j16dk1dclf7ehj593k6aib2g488l7kf4bji23eg6dhc19a549lgbi5kh287e6afj1c3d1hail7gce386db49k2j5fad6jl1fkc354ib89h2g7e2d7kh1gl9345fi8ceba6jablih7dgk2j4f5c9e163848eih3kj76abl59fd1g2c8hfejiglk439756ba2c1d38gli1chd72afbk694j5efiald1hej4gc97k8b23563e8gi1cla4f5j7bhd6k295hcfj17il342d6bekag899ajlh3dgf24b7c85e1ki649ldj2abk8e56c3ig7f1hjfige1klc3b4h678d295a5j7eg16fic49d8hka2l3b4bklj16h52gf7acde3i982hj9k6alid4581egb7f3c5kahi1djec27bg49f368l4hbkl3c7d198g2fej5i6a47jdf1bkg638i2a9h5lec1jfih9adk248l3g6b5ec7afihg1jl52d8k46793bec4bdlk8afi25cg3h791je69ehji15g83l7k4fab2d6c69ecj3afh41ki82l75gbd69jfl4kiga3278bec1h5dgj6hcd4kl2a1eb85i7f93396fg85id21bh7ejl4kca5kalf19hdjc7b348e2g6i4hkel17g82659fabd3icja8cke1fg432i5lb6d79hj1baljhf7853dig6ek4c2947fjk5bglea368dh91c2ifhblj84d93eck6g571i2a6aglj98f3415d2hkc7bie1l7i934g586bdakjf2che8hdkf1cie923l47gjb65a2ceid13lh84g9a7jf5b6kfj8le57ak216c94hb3dig24lhi1fac8gb956dk3je78aijh4cdl1e3g25697bkf57jkl8fhi6329agbd1c4ebj7lg1hfc485ak6ed3i292kagf1493e65hjbld87ci3bdkl19fh624jcgai8e752dglj1fia8b5e67hc9k345cefjailb8h17239g6d4k5gije19kb367cdal82h4f5bclh1dfi742j689g3kae48efh2jdi3b6la97k1g5c5e8jl2ckab93dh6if4g17df6hj5cg7e31l98ik4a2b1cljh2gf3746e58idkb9a8k7hl3ibe2gd954jc1a6f2hdekjci63b5a89471fgl2fcki3hjl485e67da9g1b89beg1fkl523h6a7d4icj6bcjk3g854d2f7hli19ae8jdf65ehl347c2gkbi91a1b7ki2he96caf58jg4d3l2fhgk1dja589i36bc4le739eib27hf85ak4djc6l1g1hcli28ed9bag7jfk36456dfkc38ila21e957g4jhb3keid59lg7a6j4ch82f1b5e9li4afb7hkd18gj2c366k3jh8ci54l9d27fe1abg4kdel78ba563gchji192f2cgki367hb4fjd59l1e8a7gilhc4af8k2db59j1e361jcba25h68k4ildfge7392fcaj38il76kb4h591egd2k9fb1edc6i7g4lah583j3j9kl8cge124bf6ai57dh257lj16gb89ae4ifc3hdkce7ji26l935dgbahf1k482i8lj5fkd46397acg1ehb5kjgi17cl2h4a6b8e9f3d2c8kl37hj59geda6i1b4faejkg1ch4b26i359l8df76fclh7aj82bgi935k1d4eafdhg27ke946i35jl1b8c5l7jg286ae4bhkfcd1i39ajdhl19fb46578igk3e2c4c6ib3g7h285eaflj9d1k7hblj6aeg529c3idk148f3gdij2bf856hle49c1k7a1kc9g7jh823dlbeif564ahk4ac15gd786j3i9b2elf796lf1ci82h3geadkb45jk57ig3bfh192le8jd4c6a2bldk3i9g45ehcjaf1876afjed29lk4i6h35gcb817cdfgj47h6e28akl5b3i198f9jilchg145d76ba2k3e1lhka3eg962d85bfi4j7ch98gedki654b3jcafl7124k9fh1cigba3e7ld62j58ik8jh7cfg46593ael1b2d3lfcg2aje65ki97b41d8h256hif9jb473del8g1kca1chjie79623lg45fb8dakc7hlb2efk1d8g4j9a3i654dalk1j8e597cfbg62i3h983kf2dgh471ibace6l5jcfeld2h8bk3jgi97a46155hfle17k6c84b3dja2i9g68afl2ch94d3iegjk1b571kfil38ja24c6d7eg59bh19cek6jfi825dagbl4h37ablgi1hfd54e96k872c3j1bglh3dkci248ef7a6j5976lek34gac5dh2ij91b8f3k9lg15fde28ja7cb6h4i3i7je25laf9gh4b8kdc161b9gl6jfe734cad8i2h5k57jgi24k8a69bfchd1e3l4fdlh3ej8ag6b27kc1i595lghb4iea2867jcdf391k1iekf2hl7d65b3gaj489c3kilb15dja76g8ceh294f4b7jg19iae53lcdhk2f681f6lj28iacgk9e75b3d4h7jihl196c453f8kae2bgdhackl1eidf93j5g8b26478kajh1dicl46fe5b72g399f3lc2dea84j76h1bgik56aljd2fci45bh897k1g3e1ijdf6aek4g3b87ch259l7ihfk3cbl154j29de6ga81bdik7ce9834j6hal5f2g7k9h81efi4c5g36jl2daba4lek3ifg7b58c9dj1h266ghfj19l3ekbi5c7d4a282hcgd3ai9f14ekj7l685b7lejd19fh638b5iak2gc48lbjecgk962if375a1h4d598hg3bljc6fk27ad1e4i1l6jd7ghia84kb5e93f2c68blg1je7d92hc5fk4i3a9j8ek2cbg156i3laf4h7d1gkhl7ai65d3e8cbf4j299hcil1dkej46g875a2f3bah7fkb6gj342c18id59el6jfig19h832bld5kc47ea7l9kj18db26feh5ci3ga4fjcil5ehd3617a9kg2b48483lgbchj576adkei291f19lef57bdc26jkagi3h4818dhgjalf4b2c95ik6e3779ajh1ki8d3eg45lc6b2f1dajlefk9i75b48ch2g364ilgkebhf953j76da2c184lbji16kf32ce89gda75h4lfkjabdh92g837ie16c53glji2fdk918a54e7ch6b3hcjl2fbk4598a67d1egi1bflj4ckg3876e9hiad252fgel19jb438c6aik5d7hbkcfg2ae8437i6djh195l4edkj1clha73g8ib625f95jehk64bc78dg9f3i1l2a6bkfl1aih54d9837cje2g3cblf1he9756da4ij2k8g89abe3kih462f5jdc1l7g586kl24ihj9bcfe37ag1d4i69l5kad1c8j3e7gbf2h3c7lgbjdk5248ia6f1e9h537licfg962dj18hkbe4acd9jk2fh34g5aible17686fali27h9541kedgj8b3cg7ckl2aed591i6h8j3b4f2g6flcbde14k938j7ah5i28dih3bfecgak56971j4l2fdle1k9i86cb5h473jagci6g81bk4235je7hlf9da7iglf1be852daj96h4k3c5dhgf1ia7369e4bklcj283g8lk15cabdif47ej2h696fl9j48ae135bhd7g2ikc785jflb9463diekcg1a2h17dlk2aebf54698igjh3cejhld19af263gcb4k7i582hekgdajf3548769b1cil58bhjf7kd2e4cigl913a61geid3ack642897fb5hjl18ibj3ehf524da7g96lckjbklf1di5482h3a9e6gc724blk6g9j78aef5dc3h1i395je14fkagdl86ci2b7h7cfhb5ek81ia92glj364d39afk1hle54c87ijb2g6da7b6k18lh324dcj5g9fei3bfjl29ic4a7g6kde1h581i5lhkgcba4j3798f6e2d6dafl4gbk915j278e3ihc8f69c7igh34ld51eb2ajk7hbil8agf241j69ek5d3c1jiek47gd9afb6cl53h282licb7edg346h58ak1j9feg8jl5ab21fcdh97i3k461dhfl4kj8e75bgi9c263a2lbig47ja186dc9he5k3f46hej2lbi98fk7gcd3a151alek25cg4df69jbi8h37459lg1e8f3h7jcabi2d6k5bcfi1dle8a7k46gh2j396lake1igj439d7chb258f8hbie2glc194j65akdf37bialf9cj4h25k73e618dg5l7jd1bge39fa48hk2ci6bi8gd4hk612le39ac7j5f17elk3djh4g5c86bf29ai2echkjfi9465d3gbl1a781jhck9elb528dg47fai3617aih36kl24b9gdef5jc8ahigl15ed246kfb9j387c58ejl1ca9d37b6ifk2h4g3e7hi1bjfa46k2c9g5d8laf9li1hcd3g4eb5j826k72h8gk6bil375cfed91j4a2lcgk3bif57a946hd18ej2f5jg3chi467d8ael1b9kdf4ij1gkac58h736l2eb95b9le2ikg368c7fad1j4h5lfja1ige296b3d7c8k4h6icld3fkh5ab719gj4e281gehk4bfl327i8ajc5d961bflg25k78e6j4h9dac3i2b9ji16lk358g4cd7feah596ki3glf472baecjhd185gakj1hie423dbc9f7l863halg2bic5189fej74k6d3h8kf1jed54gl26ab7c9i29ifk18hj4ceda7gl5b3686hdf2ija945c7gkl1b3ecbihg4ake3257d96l1j8f17bkj29lf8c6d4gei5h3a4kghl13i8b6cj5fde9a275a4gk27hl869ejcbf3d1i6lbji2ghc3e7k58a91d4f3ligd4jbh18795eck6f2a8jahg36le1d5c29ib4f7k7jahkb9c823ei5gfl164d3kdgl25bj894f6eac7i1h3cegi4kfd756b82lh1a9j26dkc18lf5j3ha49e7gbi3jchf1dlb67495aki2g8e5gflk28hjc437eiad196b259ija6ged84kh7fc1b3l2cjgk36b7451lad9fhi8eec9hl1djb576i3g8f2a4k5jfhl2ieg347b8d96ac1kfj8id65kh421c39eba7lg3hdjb4gcafk1e76i9l8252fcig1khd954786albe3j7icjl1kfa3b5d4g892e6h3f8eg1hcaj62i4k9b7l5d1echl26bai38kfgd94j57e9l8c24khd76g35ai1bjf279lc1fkj34da5i8b6heg3ifcg1hba852j9e7dlk646e7ik2blj854fc3ha1g9d4hkec3fbi185ajdl72g694bakc2ife5718hdg93l6jf87lk96gb2c4h3jia1d5e7efjd48ga39cl2bki1h564jakh6di5872l1b9efc3gbfice3ahd9l6j15784k2g49djh1kfb2368cg7l5aeid97kl25e86a3f1bhg4cij2kbgi1fjca64d397e5l8h2f3jh7ie9a1kd84lgcb653belf57kdch962a8i4g1jbiehdj9g58c2731ka4lf65gldb27ik43f96e8j1cahlifgkc398452d6ajehb171gkjib9lfce3a2657d84h2heij179gd5lkb8c64f3aei8lh2ajd1b3g6f794c5k6ajck1d9e524g8ih73lfb5ijel6gfc243k9bdha8172h98a3bgc654dkljf1e7i1c7li3af8dhje46kb2g592lke8jhb57d3fi96g1ca436cgl1kh795fb4e8d2iajhk3jf1abdcg476i8e2l5968ijlaefc275hbd4g193k2b9gl4jha76ef8kc53i1d3le7k2jif149daghb6c854dbji7hgc295e3l8f6k1a8fiek7c5hd24j6l3g1b9a4k6gi1el5b7a9hdj82f3cglhei1dkj653f478b29ac5b4fl6hjc123gaeid987k3ahef4jlb678i29dk1c5g3c4lk2fdg7b596eia1h8j3bdfk4ae829l71gjh5ic6ab9fh1dljc65e4igk27383giek49jl1dhb62fc58a768hdl2bgf45ik7cj91e3a4e6jk3acb7ihg89dl1f252gjfk8clh79ai3e461db59h4ld1bi83f7k2cag6j5e3iflk4jc861ge9bah2d755aidl18ej692h4b7c3gfk684gehdclk7ij325b19af25algifbj394h876ced1k3k7gf25je1cad4lbh8i966abge2fj9753i4ld8kh1c3fblc18i56a4ghkj729ed27ajg3khef9486dcl1b5idlchkegfi234b569a1j78579kj4a8g23fciebl1d6h1gdhkb8ij4597fc3e6a2l37blg2dceai1kj6f8594h18ahk2efl469bci7d3g5j8hilb6gk524af1c793dej1fkld5bej426h93gi7c8a5aceb2kig134d7f9hjl86glfhj46i9e37bdkca25187j9iehdfk231b5lag6c4827ilh15g9ecfk8jbd463a7eb9f1gljc4i5adk36h287ealg3ijk42cf6d8b9h154cdhf1abk58397iel2gj647bhl39d8125iea6ckjfgde9li5gh4862ka7fj1b3c2cflb49gka85hidj63e177fdkl38ie952gb6aj1c4h6jaelbdg9781f4chk2i35167dk3hfg49acbj5e8i2l4dick3jhe28af69gb1l57kchal83ji1d49bef72g562aefj1gki987c64hb3l5d1c8jk3gfil46dabhe57291d6kf2a9e45lhcbgj3i784cjkg6efa3i8h25db1l97ce7bl1hj965283gfk4adi1lchj46e82b7f39dgia5k2e6lh19kji3dfag584b7c8e6ki1jdf7349bhac2l5g1ldh83jbc674k5f9eag2i97cih2dlb135g6f8j4kae1ickj3aeb827d6g9l5h4f7lcig6jh53abd18k94e2f2ijbk15lf439ghc6eda782kbil1egda4h97f8j3c652iakjgefd345l86bh971c26jhl1ckaf985ib7e4d3g7a6cj4gf8k3bl295ide1hib6jk1fld25749ehcag381c8ij3lkh26597gfe4dbagbkih2lfj3649d7a81c5e47gkd2elb318f69ha5cjialfig15kb47eh6c8j2d3939hlf1jeiad6k5cg82b471i2jk9gda647e38bl5hfc65kel23ibfg4dcahj79183cebi1kl875ha9jdgf62459gfk2aei6cbd7j8h1l436igjfb5ec128k39h7ald44efgj1ikb352c79dl8ha6geicb84lah1695dj73f2kai4gl2cjf1579b6kde83h9kcid8bfj1765aghl243e3dkia8bjg4597h6ec1l2f"};
+const D = DATA.drivers, N = D.length;
+const TEAMC = {"Mercedes":"#27d3bd","Red Bull":"#4a7bd6","Ferrari":"#e8263d","McLaren":"#ff8a1f","Aston Martin":"#2f9c79","Alpine":"#2aa3e0",
+  "Williams":"#6ec6ff","Racing Bulls":"#7d9cff","Haas":"#b8bec4","Audi":"#d0d4d8","Cadillac":"#9aa3ab"};
+const METHODS = [
+  {k:"m6",label:"My model: LightGBM + simulation",score:5.99,desc:"<b>Mine.</b> 14 pre-race features → predicted finishing position → 20,000 simulated races with real past errors. Best at picking profitable lineups in testing."},
+  {k:"m0",label:"Recent form",score:5.96,desc:"<b>Baseline.</b> Each driver's weighted average of recent points (8-race memory). Ignores car and track."},
+  {k:"m7",label:"Average of 4 methods",score:5.91,desc:"<b>Ensemble.</b> The mean forecast of my model, Bell 2016, Plackett–Luce top-10 and driver + car logit."},
+  {k:"m1",label:"Car + driver effects · Bell 2016",score:5.75,desc:"<b>Multilevel model.</b> Splits results into driver, team and team-season effects (ridge regression = random effects)."},
+  {k:"m8",label:"Drifting abilities · Lindner 2026",score:5.62,desc:"<b>State space.</b> Hidden driver and car strength, updated after every qualifying and race with a Kalman filter, plus a retirement chance."},
+  {k:"m4",label:"Finishing-order odds, top 10 · H&K 2018",score:5.61,desc:"<b>Plackett–Luce.</b> Probability of the finishing order from driver strengths, fitted only to the top 10, recent races weighted more."},
+  {k:"m2",label:"Head-to-head rating · Elo",score:4.18,desc:"<b>Elo.</b> Each race is many duels; beating a driver raises your rating, as in chess."},
+  {k:"m3",label:"Finishing-order odds, full",score:3.85,desc:"<b>Plackett–Luce.</b> Like the top-10 version, but fitted to every position, including the noisy back of the field."},
+  {k:"m5",label:"Driver + car logit · vK&B 2023",score:2.97,desc:"<b>Rank-ordered logit.</b> Strength = driver skill + constructor advantage, over a 3-year window. Slow to react to new cars."}
+];
+const PTS = [0,25,18,15,12,10,8,6,4,2,1].concat(new Array(15).fill(0));
+const idx = c => D.findIndex(d=>d.code===c);
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+const reduce = /still/.test(location.search) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SLOTC = ["var(--s1)","var(--s2)","var(--s3)"], SLOTHEX=["#33c2b0","#5aa9ff","#f39a4c"];
+
+// decode the 2,000 simulated races (finishing rank of each driver)
+const CH="0123456789abcdefghijklmnopqrstuvwxyz";
+const RK = new Uint8Array(DATA.sims.length); for(let i=0;i<RK.length;i++) RK[i]=CH.indexOf(DATA.sims[i]);
+const NS_ = DATA.nsims;
+
+let sel = ["ANT","LAW","LIN"].map(idx), method = "m6", sortKey = "value", raceday = false, simDone = null;
+const pts = i => D[i].pts[method];
+
+// all 1,330 lineup ratios for a method (cached)
+const cache = {};
+function combos(m){
+  if(cache[m]) return cache[m];
+  const out=[]; for(let a=0;a<N;a++)for(let b=a+1;b<N;b++)for(let c=b+1;c<N;c++){
+    const p=D[a].price+D[b].price+D[c].price;
+    out.push({ids:[a,b,c], r:(m==="actual"?D[a].actual+D[b].actual+D[c].actual:D[a].pts[m]+D[b].pts[m]+D[c].pts[m])/p});}
+  out.sort((x,y)=>y.r-x.r); return cache[m]=out;
+}
+const rankOf = (r,m) => 1 + combos(m).filter(o=>o.r > r + 1e-9).length;
+
+/* ---------- tower ---------- */
+function renderTower(){
+  const order=[...D.keys()].sort((a,b)=> sortKey==="value"? pts(b)/D[b].price-pts(a)/D[a].price : sortKey==="pts"? pts(b)-pts(a) : D[a].price-D[b].price || pts(b)-pts(a));
+  const maxv=Math.max(...D.map((d,i)=>pts(i)/d.price));
+  const t=$("#tower"); t.innerHTML="";
+  order.forEach((i,k)=>{const d=D[i];const s=sel.indexOf(i);
+    const b=document.createElement("button");b.type="button";b.className="trow"+(s>=0?" sel":"");b.id="drv-"+d.code;
+    b.setAttribute("aria-pressed",s>=0);
+    b.title=`${d.name} · ${d.team} · predicted ${pts(i).toFixed(1)} pts · $${d.price}M`;
+    b.innerHTML=`<span class="pos">${s>=0?`<span class="badge" style="background:${SLOTHEX[s]}">${s+1}</span>`:k+1}</span>
+      <span class="stripe" style="background:${TEAMC[d.team]||"#888"}"></span>
+      <span class="code">${d.code}</span>
+      <span class="val"><i style="width:${Math.max(2,pts(i)/d.price/maxv*100)}%"></i></span>
+      <span class="price">$${d.price}M</span><span class="pts">${pts(i).toFixed(1)}</span>`;
+    b.onclick=()=>toggle(i); t.appendChild(b);});
+}
+function toggle(i){const k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else { if(sel.length===3) sel.shift(); sel.push(i);} simDone=null; renderAll(true);}
+
+/* ---------- garage ---------- */
+function renderSlots(animate){
+  const s=$("#slots"); s.innerHTML="";
+  for(let k=0;k<3;k++){const i=sel[k];const div=document.createElement("div");
+    if(i==null){div.className="slot empty";div.textContent=`Seat ${k+1}: pick a driver`;}
+    else{const d=D[i];div.className="slot"+(animate&&k===sel.length-1?" pop":"");
+      const rd = raceday?`<div class="rd" style="color:${d.actual>0?"var(--green)":"var(--red)"}">Race: ${d.result} · ${d.actual} pts</div>`:"";
+      div.innerHTML=`<span class="bar" style="background:${SLOTHEX[k]}"></span><button class="x" type="button" aria-label="Remove ${d.name}">×</button>
+        <div class="code">${d.code}</div><div class="nm">${d.name} · ${d.team}</div>
+        <div class="row2"><span>$${d.price}M</span><span>${pts(i).toFixed(1)} pts</span></div>${rd}`;
+      div.querySelector(".x").onclick=()=>toggle(i);}
+    s.appendChild(div);}
+}
+
+/* ---------- ratio, formula, rank ---------- */
+let shown=0;
+function tween(to){const el_=$("#ratio");const from=shown;shown=to;
+  if(reduce){el_.firstChild.nodeValue=to.toFixed(2);return;}
+  const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);el_.firstChild.nodeValue=(from+(to-from)*e).toFixed(2);if(p<1)requestAnimationFrame(f);})(t0);}
+function renderRatio(){
+  const cost=sel.reduce((s,i)=>s+D[i].price,0), tot=sel.reduce((s,i)=>s+pts(i),0);
+  $("#cost-note").textContent=`$${cost}M budget used`;
+  if(sel.length<3){
+    $("#formula").innerHTML=`Pick ${3-sel.length} more driver${sel.length===2?"":"s"} to see the ratio.`;
+    $("#ratio").firstChild.nodeValue="–";shown=0;$("#rankchip").innerHTML="";$("#ranknote").textContent="";drawGauge(null);return null;}
+  const p=sel.map(i=>`<b>${pts(i).toFixed(1)}</b>`).join(" + "), c=sel.map(i=>`<b>$${D[i].price}M</b>`).join(" + ");
+  const r=tot/cost;
+  $("#formula").innerHTML=`( ${p} ) ÷ ( ${c} ) = ${tot.toFixed(1)} ÷ $${cost}M = <b style="color:var(--teal)">${r.toFixed(2)}</b>`;
+  tween(r);
+  const rk=rankOf(r,method);const cls=rk===1?"p":rk<=10?"g":rk<=133?"y":"r";
+  $("#rankchip").innerHTML=`<span class="chip ${cls}">P${rk} of 1,330</span>`;
+  $("#ranknote").textContent= rk===1?"Purple: the best lineup for this method.": rk<=10?"Green: top 10 of all lineups.": rk<=133?"Yellow: top 10% of lineups.":"Outside the top 10% of lineups.";
+  drawGauge(r); return r;
+}
+function drawGauge(r){
+  const g=$("#gauge");g.innerHTML="";const cx=125,cy=126,R=86,max=6;
+  const pt=(v,rad)=>{const a=Math.PI*(1-Math.min(v,max)/max);return [cx+rad*Math.cos(a),cy-rad*Math.sin(a)];};
+  const arc=(v0,v1,col,w)=>{const [x0,y0]=pt(v0,R),[x1,y1]=pt(v1,R);el("path",{d:`M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}`,stroke:col,"stroke-width":w,fill:"none","stroke-linecap":"butt"},g);};
+  arc(0,6,"#263546",14);
+  [0,1,2,3,4,5,6].forEach(v=>{const [x1,y1]=pt(v,R+10),[x2,y2]=pt(v,R+16);el("line",{x1,y1,x2,y2,stroke:"#5d7184","stroke-width":1.5},g);
+    const [tx,ty]=pt(v,R+26);el("text",{x:tx,y:ty+4,"text-anchor":"middle","font-size":11,fill:"#8fa2b4"},g,v);});
+  if(r!=null){const top=combos(method)[0].r;
+    arc(0,r,r>=top-1e-9?"#b47cff":"#33c2b0",14);
+    const [mx,my]=pt(top,R-14);el("circle",{cx:mx,cy:my,r:3.5,fill:"#b47cff"},g);
+    const [nx,ny]=pt(r,R-22);el("line",{x1:cx,y1:cy,x2:nx,y2:ny,stroke:"#e9eff5","stroke-width":2.5,"stroke-linecap":"round"},g);
+    el("circle",{cx,cy,r:5,fill:"#e9eff5"},g);}
+  el("text",{x:cx,y:cy+18,"text-anchor":"middle","font-size":10.5,fill:"#5d7184"},g,"pts per $1M · purple dot = best");
+}
+
+/* ---------- strip of all lineups ---------- */
+function drawStrip(r){
+  const s=$("#strip");s.innerHTML="";const W=700,H=74;const all=combos(method);const max=Math.max(all[0].r*1.04,0.5);
+  const X=v=>8+v/max*(W-16);
+  const bins={};all.forEach(o=>{const b=Math.round(X(o.r));bins[b]=(bins[b]||0)+1;});
+  Object.entries(bins).forEach(([x,c])=>{const h=Math.min(40,6+Math.log2(c+1)*6);el("rect",{x:+x-0.6,y:44-h,width:1.2,height:h,fill:"#3b5168"},s);});
+  el("line",{x1:8,x2:W-8,y1:44,y2:44,stroke:"#263546"},s);
+  const ticks=max>4?[0,1,2,3,4,5,6,7].filter(v=>v<=max):[0,0.5,1,1.5,2,2.5,3,3.5,4].filter(v=>v<=max);
+  ticks.forEach(v=>el("text",{x:X(v),y:60,"text-anchor":"middle","font-size":10,fill:"#5d7184"},s,v));
+  if(r!=null){el("rect",{x:X(r)-1.5,y:4,width:3,height:44,fill:"#33c2b0"},s);
+    const right=X(r)>W-90, left=X(r)<90;
+    el("text",{x:X(r)+(right?-6:left?6:0),y:72,"text-anchor":right?"end":left?"start":"middle","font-size":10.5,fill:"#33c2b0"},s,"your lineup "+r.toFixed(2));}
+}
+
+/* ---------- breakdown ---------- */
+function renderBreakdown(){
+  const c=$("#contrib"),sh=$("#shares");c.innerHTML="";sh.innerHTML="";
+  if(sel.length<3){c.innerHTML=`<div style="color:var(--dim);padding-left:10px;font-weight:400">Pick 3 drivers</div>`;return;}
+  const cost=sel.reduce((s,i)=>s+D[i].price,0),tot=sel.reduce((s,i)=>s+pts(i),0);
+  sel.forEach((i,k)=>{const part=pts(i)/cost;const seg=document.createElement("div");
+    seg.style.width=(tot>0?pts(i)/tot*100:0)+"%";seg.style.background=SLOTHEX[k];seg.textContent=`${D[i].code} +${part.toFixed(2)}`;seg.title=`${D[i].name} adds ${part.toFixed(2)} to the ratio`;c.appendChild(seg);
+    const row=document.createElement("div");row.className="share";
+    const ps=tot>0?pts(i)/tot*100:0, cs=D[i].price/cost*100;
+    row.innerHTML=`<span class="code" style="color:${SLOTHEX[k]}">${D[i].code}</span>
+      <span class="bars"><span class="b cost" style="width:${cs}%"></span><span class="b" style="width:${ps}%;background:${SLOTHEX[k]}"></span></span>
+      <span class="t">${cs.toFixed(0)}% cost · ${ps.toFixed(0)}% pts</span>`;sh.appendChild(row);});
+}
+
+/* ---------- methods ---------- */
+function renderMethods(){
+  const m=$("#methods");m.innerHTML="";
+  METHODS.forEach(o=>{const b=document.createElement("button");b.type="button";b.className="mbtn"+(o.k===method?" on":"");b.id="m-"+o.k;
+    b.innerHTML=`<span>${o.label}</span><span class="sc">${o.score.toFixed(2)}</span>`;
+    b.onclick=()=>{method=o.k;renderAll(false);};m.appendChild(b);});
+  const o=METHODS.find(x=>x.k===method);
+  $("#mdesc").innerHTML=o.desc+` <span style="color:var(--dim)">Score = points per $1M its picks actually earned across 2026 (hindsight best 6.60).</span>`;
+}
+
+/* ---------- simulator ---------- */
+function simRatios(){const cost=sel.reduce((s,i)=>s+D[i].price,0);const out=new Float32Array(NS_);
+  for(let s=0;s<NS_;s++){let t=0;for(const i of sel)t+=PTS[RK[s*N+i]];out[s]=t/cost;}return out;}
+function drawHist(vals,count,actual){
+  const g=$("#hist");g.innerHTML="";const W=320,H=150,m={l:8,r:8,t:10,b:24},nb=24;
+  const max=Math.max(6, ...(vals?[Math.ceil(Math.max(...vals.slice(0,count||0),0))]:[0]));
+  const bins=new Array(nb).fill(0);
+  if(vals) for(let s=0;s<count;s++) bins[Math.min(nb-1,Math.floor(vals[s]/max*nb))]++;
+  const top=Math.max(1,...bins);
+  const X=v=>m.l+v/max*(W-m.l-m.r), bw=(W-m.l-m.r)/nb;
+  el("line",{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,stroke:"#263546"},g);
+  bins.forEach((c,b)=>{const h=c/top*(H-m.t-m.b);el("rect",{x:m.l+b*bw+1,y:H-m.b-h,width:bw-2,height:h,fill:"#33c2b0",rx:1.5},g);});
+  for(let v=0;v<=max;v+=Math.max(1,Math.round(max/6)))el("text",{x:X(v),y:H-8,"text-anchor":"middle","font-size":10,fill:"#5d7184"},g,v);
+  if(actual!=null){el("line",{x1:X(actual),x2:X(actual),y1:m.t,y2:H-m.b,stroke:"#b47cff","stroke-width":2,"stroke-dasharray":"4 3"},g);
+    el("text",{x:Math.min(X(actual)+4,W-70),y:m.t+10,"font-size":10.5,fill:"#b47cff"},g,"race day "+actual.toFixed(2));}
+}
+function setStats(v){
+  if(!v){["#st-med","#st-p10","#st-zero"].forEach(s=>$(s).textContent="–");return;}
+  const a=[...v].sort((x,y)=>x-y);const q=p=>a[Math.floor(p*(a.length-1))];
+  $("#st-med").textContent=q(.5).toFixed(2);$("#st-p10").textContent=q(.1).toFixed(2);
+  $("#st-zero").textContent=(v.filter(x=>x===0).length/v.length*100).toFixed(1)+"%";
+}
+let running=false;
+$("#run").onclick=()=>{
+  if(sel.length<3||running) return;
+  const vals=simRatios();running=true;$("#run").disabled=true;
+  const names=sel.map(i=>D[i].code);let s=0;const per=reduce?NS_:25;
+  (function frame(){
+    s=Math.min(NS_,s+per);
+    const last=s-1;const parts=sel.map((i,k)=>{const rk=RK[last*N+i];return `${names[k]} P${rk}`;}).join(" · ");
+    $("#ticker").innerHTML=`Race ${String(s).padStart(4," ")} of 2,000: ${parts} → <b style="color:var(--text)">${vals[last].toFixed(2)}</b>`;
+    drawHist(vals,s,raceday?actualRatio():null);
+    if(s<NS_) requestAnimationFrame(frame);
+    else {running=false;$("#run").disabled=false;$("#run").textContent="Run again";simDone=vals;setStats(vals);
+      $("#ticker").innerHTML+=`<br><span style="color:var(--dim)">Average ${ (vals.reduce((x,y)=>x+y,0)/NS_).toFixed(2)} across these 2,000 races.</span>`;}
+  })();
+};
+function actualRatio(){if(sel.length<3)return null;const cost=sel.reduce((s,i)=>s+D[i].price,0);return sel.reduce((s,i)=>s+D[i].actual,0)/cost;}
+
+/* ---------- race day ---------- */
+function renderRaceday(){
+  const c=$("#rdcard");c.hidden=!raceday;
+  if(!raceday){return;}
+  const a=actualRatio();
+  if(a==null){c.className="rdcard";c.innerHTML="Pick 3 drivers to see how they really did.";return;}
+  const rk=rankOf(a,"actual");const pc=Math.round((1-(rk-1)/1330)*100);
+  c.className="rdcard";
+  c.innerHTML=`<div class="v">${a.toFixed(2)}</div>Real points per $1M at Las Vegas: <b>P${rk} of 1,330</b> lineups (better than ${Math.min(99,pc)}%).<br><span style="color:var(--muted)">Best possible on the day: ${combos("actual")[0].r.toFixed(2)}.</span>`;
+}
+$("#raceday").onchange=e=>{raceday=e.target.checked;renderAll(false);};
+
+/* ---------- sorting + quick picks ---------- */
+document.querySelectorAll(".sorts button").forEach(b=>b.onclick=()=>{sortKey=b.dataset.sort;document.querySelectorAll(".sorts button").forEach(x=>x.classList.toggle("on",x===b));renderTower();});
+const setSel=(arr,btn)=>{sel=arr;simDone=null;document.querySelectorAll(".qbtn").forEach(x=>x.classList.toggle("on",x===btn));renderAll(true);};
+$("#q-mine").onclick=e=>setSel(["ANT","LAW","LIN"].map(idx),e.currentTarget);
+$("#q-best").onclick=e=>setSel([...combos(method)[0].ids],e.currentTarget);
+$("#q-stars").onclick=e=>setSel(["VER","RUS","LEC"].map(idx),e.currentTarget);
+$("#q-podium").onclick=e=>setSel(["VER","NOR","PIA"].map(idx),e.currentTarget);
+$("#q-clear").onclick=e=>setSel([],e.currentTarget);
+
+function renderAll(animate){
+  renderTower();renderSlots(animate);const r=renderRatio();drawStrip(r);renderBreakdown();renderMethods();renderRaceday();
+  if(!running){ if(simDone && sel.length===3){drawHist(simDone,NS_,raceday?actualRatio():null);} else {drawHist(null,0,raceday?actualRatio():null);setStats(null);
+    $("#run").textContent="Run 2,000 races";$("#ticker").textContent=sel.length===3?"Replays the race 2,000 times with the model's real past errors, crashes included.":"Pick 3 drivers, then run the races.";}}
+  $("#run").disabled = sel.length<3 || running;
+}
+$("#q-mine").classList.add("on");
+renderAll(false);
+// #demo opens with the real result revealed and the simulator run (handy for checking)
+if(location.hash==="#demo"){$("#raceday").checked=true;raceday=true;renderAll(false);$("#run").click();}
+})();
+</script>
+
+</body>
+</html>

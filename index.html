@@ -27,6 +27,7 @@
       <a href="#toolkit">Toolkit</a>
       <a href="#honours">Awards</a>
       <a href="#beyond">Beyond</a>
+      <a href="assets/Kayna_Mufidah_Resume.pdf" target="_blank" rel="noopener">Resume</a>
       <button class="theme-btn" id="themeBtn" type="button">Dark</button>
     </nav>
   </div>
@@ -44,6 +45,7 @@
         <a href="https://github.com/kaynaa" target="_blank" rel="noopener">github</a>
         <a href="https://www.linkedin.com/in/kayna-mufidah/" target="_blank" rel="noopener">linkedin</a>
         <a href="https://rpubs.com/kayna" target="_blank" rel="noopener">rpubs</a>
+        <a href="assets/Kayna_Mufidah_Resume.pdf" target="_blank" rel="noopener">resume</a>
       </div>
     </div>
   </div>
@@ -63,7 +65,7 @@
         <div class="now">
           <h4>Currently · Fall 2026</h4>
           <ul>
-            <li>Undergraduate RA at PATRON Lab, doing computational social science</li>
+            <li>Undergraduate RA at PATRON Lab, studying AI-generated public input and legislative debate</li>
             <li>Senior developer on UTRA's first R&amp;D project</li>
             <li>TA for Intro Statistics and Theory of Computation</li>
             <li><span class="hl">Open to Summer 2027 internships in data science, analytics, software development, or research</span></li>
@@ -86,9 +88,15 @@
         <div>
           <h3>Computational social science at PATRON Lab</h3>
           <div class="meta">Undergraduate Research Assistant · PATRON Lab, UTSC Political Science · Sep 2026 – present · in progress</div>
-          <p>PATRON uses computational methods to study Canadian governance. I'm working on a text-analysis
-            project there; more details once the work is public.</p>
-          <div class="tags"><span>NLP</span><span>Python</span></div>
+          <p>PATRON uses computational methods to study Canadian governance. I'm contributing to two projects there.</p>
+          <p><b>AI and public input.</b> A study of AI-generated public submissions to Canadian electoral boundary
+            commissions. It compares large language model (LLM) prompting, retrieval-augmented generation (RAG), and
+            agent workflows, and tests machine-learning classifiers for screening submissions.</p>
+          <p><b>School trustees in Ontario debate.</b> How government and opposition MPPs talked about school trustees
+            during debate on Bills 33 and 101, across 5,351 cleaned legislature speeches. The team's keyness analysis
+            is drafted; my part is the word-embedding extension, using 50 bootstrapped word2vec models in Python and R.
+            I write the code with Claude Code and check every change against the data.</p>
+          <div class="tags"><span>LLMs</span><span>RAG</span><span>NLP</span><span>word2vec</span><span>Python</span><span>R</span></div>
         </div>
         <aside class="margin">
           <svg class="sketch" viewBox="0 0 200 92" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
@@ -98,7 +106,30 @@
             <path d="M136 40 C 126 60, 140 84, 164 80 C 190 76, 192 44, 168 36 C 156 32, 142 34, 136 40Z" stroke-dasharray="3 4"/>
             <path d="M70 44 C 95 34, 112 38, 130 50" stroke-dasharray="2 5"/>
           </svg>
-          words, sorted by meaning. more soon.
+          words, sorted by meaning.
+        </aside>
+      </div>
+
+      <div class="row entry">
+        <div>
+          <h3>Buying Points, Not Drivers: A Lineup Optimiser for the 2026 Las Vegas Grand Prix</h3>
+          <div class="meta">MTA Data Series 2026, F1 Case Competition · University of Toronto · solo entry · 1st place · Nov 2026</div>
+          <p>The case: pick three F1 drivers for the Las Vegas Grand Prix to get the most points per dollar spent.
+            I trained a LightGBM model on race results since 2010, using only information available before each race,
+            and checked it with a walk-forward backtest over the 44 races of 2025–26. I then simulated the race 20,000 times
+            by resampling the backtest's real errors, so crashes and retirements stay in the picture, and scored all
+            1,330 possible lineups. Eight of the nine forecasting methods I benchmarked picked the same lineup.
+            In the actual race it finished 5th of 1,330 (top 1%).</p>
+          <div class="tags"><span>LightGBM</span><span>Monte Carlo simulation</span><span>backtesting</span><span>Python</span></div>
+          <div class="blinks"><a href="projects/mta-f1/presentation.html" target="_blank" rel="noopener">presentation</a><a href="projects/mta-f1/lineup-lab.html" target="_blank" rel="noopener">lineup lab</a><a href="https://github.com/kaynaa/mta-f1-data-series-26" target="_blank" rel="noopener">code</a></div>
+        </div>
+        <aside class="margin">
+          <svg class="sketch" viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 58 C 30 20, 70 18, 92 40 S 150 70, 190 26" stroke-dasharray="4 5"/>
+            <circle cx="46" cy="27" r="4"/><circle cx="104" cy="49" r="4"/><circle cx="160" cy="51" r="4"/>
+            <path d="M184 18 v16 M184 18 h10 v6 h-10"/>
+          </svg>
+          three drivers, one budget.
         </aside>
       </div>
 
@@ -256,6 +287,7 @@
       <div class="sec-head"><span class="sec-num">§5</span><h2>Awards</h2></div>
       <div class="row">
         <table class="awards">
+          <tr><td>2026</td><td>1st Place, MTA Data Series F1 Case Competition, University of Toronto <div class="detail">Solo entry; lineup optimiser for the Las Vegas Grand Prix</div></td></tr>
           <tr><td>2026</td><td>SUDS Research Scholarship, Data Sciences Institute <div class="detail">One of 40 students selected across Canada</div></td></tr>
           <tr><td>2025, 2026</td><td>Dean's List, University of Toronto Scarborough</td></tr>
           <tr><td>2024 – 2028</td><td>Indonesia Maju Scholarship <div class="detail">Full-ride national scholarship for undergraduate study abroad</div></td></tr>
