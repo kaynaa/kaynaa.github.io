@@ -1,7 +1,7 @@
 /* ───────── Tokens: stone, taupe, navy, black ───────── */
 :root {
-  --paper: #E2E3DF;        /* cool stone grey */
-  --surface: #ECEDEA;      /* photo frame, cards */
+  --paper: #EAEBE7;        /* cool stone grey */
+  --surface: #F3F4F1;      /* photo frame, cards */
   --ink: #161A26;          /* near-black navy */
   --ink-soft: #363B47;
   --ink-faint: #575C68;
