@@ -6,8 +6,8 @@
 <title>Kayna Mufidah</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/style.css?v=3.8" />
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:ital,wght@0,400;0,500;1,400&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css?v=4.1" />
 <meta name="description" content="Kayna Mufidah: Computer Science, Statistics and Economics student at the University of Toronto working at the intersection of machine learning and economics." />
 <meta property="og:title" content="Kayna Mufidah" />
 <meta property="og:description" content="Computer Science, Statistics & Economics at the University of Toronto. Research, experience, and projects." />
@@ -34,10 +34,8 @@
 </header>
 
 <main id="top">
-  <!-- ───── Title block, styled like the top of a paper ───── -->
-  <div class="title-block">
+    <div class="title-block">
     <div class="wrap">
-      <div class="preprint">Working draft · <b>v3</b> · revised November 2026</div>
       <h1>Kayna Mufidah<sup>1,2</sup></h1>
       <p class="affil"><sup>1</sup>Computer Science, Statistics &amp; Economics, University of Toronto &nbsp;·&nbsp; <sup>2</sup>Indonesia Maju Scholar</p>
       <div class="links">
@@ -47,6 +45,7 @@
         <a href="https://rpubs.com/kayna" target="_blank" rel="noopener">rpubs</a>
         <a href="assets/Kayna_Mufidah_Resume.pdf" target="_blank" rel="noopener">resume</a>
       </div>
+      <p class="dateline">Working draft, revised <time datetime="2026-11">November 2026</time></p>
     </div>
   </div>
 
@@ -54,38 +53,38 @@
     <div class="row abstract-row">
       <div>
         <p class="abstract"><span class="label">Abstract</span>
-          I'm a third-year undergraduate at the University of Toronto Scarborough, studying
+          I’m a third-year undergraduate at the University of Toronto Scarborough, studying
           Computer Science, Statistics, and Economics on a full-ride Indonesia Maju Scholarship.
-          I'm interested in machine learning and data science, especially their applications to economics
+          I’m interested in machine learning and data science, especially their applications to economics
           and the social sciences. I got into computer science through competitive programming in middle
           and high school.
         </p>
-        <p class="keywords"><span class="label">Keywords</span> machine learning · data science · statistical modeling · software development</p>
+        <p class="keywords"><span class="label">Keywords</span> machine learning, data science, statistical modeling, software development</p>
 
         <div class="now">
-          <h4>Currently · Fall 2026</h4>
+          <div class="now-head"><h2>Currently</h2><span class="now-term">Fall 2026</span></div>
           <ul>
             <li>Undergraduate RA at PATRON Lab, studying AI-generated public input and legislative debate</li>
-            <li>Senior developer on UTRA's first R&amp;D project</li>
+            <li>Senior developer on UTRA’s first R&amp;D project</li>
             <li>TA for Intro Statistics and Theory of Computation</li>
-            <li><span class="hl">Open to Summer 2027 internships in data science, analytics, software development, or research</span></li>
+            <li><span class="open">Open to Summer 2027 internships in data science, analytics, software development, or research</span></li>
           </ul>
         </div>
       </div>
       <aside class="margin"></aside>
     </div>
 
-    <!-- ───── §1 Research ───── -->
+    <!-- ───── Research ───── -->
     <section id="research">
-      <div class="sec-head"><span class="sec-num">§1</span><h2>Research</h2><span class="sec-aside">ongoing work first</span></div>
+      <div class="sec-head"><h2><span class="sec-num">1</span>Research</h2><span class="sec-aside">ongoing work first</span></div>
 
       <div class="row entry">
         <div>
           <h3>Computational social science at PATRON Lab</h3>
-          <div class="meta">Undergraduate Research Assistant · PATRON Lab, UTSC Political Science · Sep 2026 – present · in progress</div>
+          <div class="meta"><span>Undergraduate Research Assistant, PATRON Lab, UTSC Political Science</span><span>Sep 2026 to present, in progress</span></div>
           <p>PATRON uses computational methods to study Canadian governance. I work on a text analysis of how Ontario
-            legislators talk about school trustees, where I focus on word embeddings; the team's abstract was accepted
-            to AERA. I'm also part of a newer project on AI-generated public submissions, which plans to compare
+            legislators talk about school trustees, where I focus on word embeddings; the team’s abstract was accepted
+            to AERA. I’m also part of a newer project on AI-generated public submissions, which plans to compare
             LLM-based approaches.</p>
           <div class="tags"><span>NLP</span><span>word embeddings</span></div>
         </div>
@@ -104,10 +103,10 @@
       <div class="row entry">
         <div>
           <h3>Buying Points, Not Drivers: A Lineup Optimiser for the 2026 Las Vegas Grand Prix</h3>
-          <div class="meta">MTA Data Series 2026, F1 Case Competition · University of Toronto · solo entry · 1st place · Nov 2026</div>
+          <div class="meta"><span>MTA Data Series 2026, F1 Case Competition, University of Toronto</span><span>Solo entry, 1st place, Nov 2026</span></div>
           <p>Pick three F1 drivers for the most points per dollar. I forecast finishing positions with LightGBM,
             simulated the race 20,000 times, and scored all 1,330 possible lineups. I benchmarked it against eight
-            other methods, mostly from published research, including Elo, Plackett–Luce, and a state-space model. My pick finished
+            other methods, mostly from published research, including Elo, Plackett-Luce, and a state-space model. My pick finished
             in the top 1% of lineups in the actual race.</p>
           <div class="tags"><span>LightGBM</span><span>Monte Carlo simulation</span><span>backtesting</span><span>Python</span></div>
           <div class="blinks"><a href="projects/mta-f1/presentation.html" target="_blank" rel="noopener">presentation</a><a href="projects/mta-f1/lineup-lab.html" target="_blank" rel="noopener">lineup lab</a><a href="https://github.com/kaynaa/mta-f1-data-series-26" target="_blank" rel="noopener">code</a></div>
@@ -125,7 +124,7 @@
       <div class="row entry">
         <div>
           <h3>How Do Households Update Their Beliefs? A Study of Stock Market Expectation</h3>
-          <div class="meta">Research Assistant, SUDS Scholar · Data Sciences Institute &amp; Dept. of Economics, U of T · May – Aug 2026</div>
+          <div class="meta"><span>Research Assistant and SUDS Scholar, Data Sciences Institute &amp; Dept. of Economics, U of T</span><span>May to Aug 2026</span></div>
           <p>Built and extended fixed-effects panel models in Python on household survey data covering 1,000+ individuals
             across several waves, decomposing belief revision into within-person and between-person variation.
             Presented at the SUDS research showcase.</p>
@@ -144,7 +143,7 @@
       <div class="row entry">
         <div>
           <h3>Trees Are All You Need: Classification of Parkinsonism, Atypical Parkinsonism, and Healthy Controls with the C-OPN Dataset</h3>
-          <div class="meta">SSC 2026 Case Study Competition · team of four representing UTSC</div>
+          <div class="meta"><span>SSC 2026 Case Study Competition, team of four representing UTSC</span></div>
           <p>Tree-based models on an imbalanced, three-class clinical dataset. Through model selection and
             cross-validation we doubled macro-F1 from 33% (our first XGBoost baseline) to 67%, at 84% accuracy.</p>
           <div class="tags"><span>scikit-learn</span><span>classification</span><span>class imbalance</span></div>
@@ -166,9 +165,9 @@
       <div class="row entry">
         <div>
           <h3>Mapping Research on Student Self-Efficacy in Computer Science</h3>
-          <div class="meta">CMS Undergraduate Research Group, UTSC · Sep 2025 – Apr 2026</div>
+          <div class="meta"><span>CMS Undergraduate Research Group, UTSC</span><span>Sep 2025 to Apr 2026</span></div>
           <p>A systematic literature review with faculty and students. Our group screened 500+ papers, cross-checking
-            each other's calls, and the work was presented as a poster at ITiCSE 2026.</p>
+            each other’s calls, and the work was presented as a poster at ITiCSE 2026.</p>
           <div class="tags"><span>systematic review</span><span>CS education</span></div>
           <div class="blinks"><a href="https://dl.acm.org/doi/10.1145/3803401.3812026" target="_blank" rel="noopener">acm</a></div>
         </div>
@@ -185,41 +184,41 @@
       </div>
     </section>
 
-    <!-- ───── §2 Experience ───── -->
+    <!-- ───── Experience ───── -->
     <section id="experience">
-      <div class="sec-head"><span class="sec-num">§2</span><h2>Experience</h2></div>
+      <div class="sec-head"><h2><span class="sec-num">2</span>Experience</h2></div>
 
       <div class="row">
         <div>
           <div class="cv">
-            <div class="cv-date">Jan 2026 – now</div>
+            <div class="cv-date">Jan 2026 to now</div>
             <div>
               <h3>Teaching Assistant</h3>
-              <div class="org">University of Toronto Scarborough · Linear Algebra I, Intro Statistics, Theory of Computation</div>
+              <div class="org">University of Toronto Scarborough, for Linear Algebra I, Intro Statistics and Theory of Computation</div>
               <p>Three straight terms of weekly tutorials (about 30 students each) and grading with written feedback for roughly 900 students.</p>
             </div>
           </div>
           <div class="cv">
-            <div class="cv-date">Sep 2026 – now</div>
+            <div class="cv-date">Sep 2026 to now</div>
             <div>
               <h3>Senior Developer, R&amp;D</h3>
               <div class="org">University of Toronto Robotics Association (UTRA)</div>
-              <p>One of three senior developers on UTRA's first R&amp;D project, a robot tracking system.</p>
+              <p>One of three senior developers on UTRA’s first R&amp;D project, a robot tracking system.</p>
             </div>
           </div>
           <div class="cv">
-            <div class="cv-date">Jun – Aug 2025</div>
+            <div class="cv-date">Jun to Aug 2025</div>
             <div>
               <h3>Data Analyst Intern</h3>
-              <div class="org">Kiantara &amp; Associates · Jakarta (remote)</div>
+              <div class="org">Kiantara &amp; Associates, Jakarta (remote)</div>
               <p>Automated a recurring data-cleaning pass in Python, from about two hours to fifteen minutes; teammates adopted the scripts.
                 Built the analysis and visualizations behind client decks across 5+ ESG and market-research engagements.</p>
             </div>
           </div>
 
-          <div class="subhead">Leadership</div>
+          <h3 class="subhead">Leadership</h3>
           <div class="cv">
-            <div class="cv-date">Sep 2024 – Aug 2026</div>
+            <div class="cv-date">Sep 2024 to Aug 2026</div>
             <div>
               <h3>Head of Research, Strategy &amp; Operations</h3>
               <div class="org">PERMIKA Toronto, Indonesian Students Association of Toronto</div>
@@ -235,33 +234,33 @@
       </div>
     </section>
 
-    <!-- ───── §3 Projects ───── -->
+    <!-- ───── Projects ───── -->
     <section id="projects">
-      <div class="sec-head"><span class="sec-num">§3</span><h2>Projects</h2></div>
+      <div class="sec-head"><h2><span class="sec-num">3</span>Projects</h2></div>
       <div class="row">
         <ol class="refs">
           <li><div><b>RoleMap.</b> A Python ETL pipeline that pulls job postings and wage benchmarks from two REST APIs into PostgreSQL (Supabase) with duplicate-free upserts. <i>In progress.</i>
-            <div class="stack">Python · SQL · PostgreSQL &nbsp; <span class="blinks"><a href="https://github.com/kaynaa/rolemap" target="_blank" rel="noopener">code</a></span></div></div></li>
+            <div class="stack">Python, SQL, PostgreSQL <span class="blinks"><a href="https://github.com/kaynaa/rolemap" target="_blank" rel="noopener">code</a></span></div></div></li>
           <li><div><b>Pathera.</b> Career and course recommendation platform, built in a cross-functional team with ML, design, and PM; I built the results and profile pages.
-            <div class="stack">Next.js · React · TypeScript · Firebase &nbsp; <span class="blinks"><a href="https://github.com/kaynaa/pathera" target="_blank" rel="noopener">code</a><a href="https://pathera.vercel.app/" target="_blank" rel="noopener">demo</a></span></div></div></li>
+            <div class="stack">Next.js, React, TypeScript, Firebase <span class="blinks"><a href="https://github.com/kaynaa/pathera" target="_blank" rel="noopener">code</a><a href="https://pathera.vercel.app/" target="_blank" rel="noopener">demo</a></span></div></div></li>
           <li><div><b>SmartAir.</b> Android app for pediatric asthma care: symptom tracking, medication adherence, and asthma-control classification from patient-reported data. <i>CSCB07, Fall 2025.</i>
-            <div class="stack">Java · Android · Firebase &nbsp; <span class="blinks"><a href="https://github.com/nnathannn/G24B07Project" target="_blank" rel="noopener">code</a></span></div></div></li>
+            <div class="stack">Java, Android, Firebase <span class="blinks"><a href="https://github.com/nnathannn/G24B07Project" target="_blank" rel="noopener">code</a></span></div></div></li>
           <li><div><b>Music genre classification.</b> Comparing ML models for genre prediction on matched Spotify Web API data. <i>CSCC11, Winter 2026.</i>
-            <div class="stack">Python · scikit-learn &nbsp; <span class="blinks"><a href="https://github.com/zsspan/C11-Project" target="_blank" rel="noopener">code</a></span></div></div></li>
-          <li><div><b>Greenhouse gas emissions, 2010–2021.</b> Regression, hypothesis testing, and visualization in R. <i>STAA57, Winter 2025.</i>
-            <div class="stack">R · ggplot2 · dplyr &nbsp; <span class="blinks"><a href="https://rpubs.com/kayna/greenhouse-gases-2010-2021" target="_blank" rel="noopener">report</a></span></div></div></li>
+            <div class="stack">Python, scikit-learn <span class="blinks"><a href="https://github.com/zsspan/C11-Project" target="_blank" rel="noopener">code</a></span></div></div></li>
+          <li><div><b>Greenhouse gas emissions, 2010 to 2021.</b> Regression, hypothesis testing, and visualization in R. <i>STAA57, Winter 2025.</i>
+            <div class="stack">R, ggplot2, dplyr <span class="blinks"><a href="https://rpubs.com/kayna/greenhouse-gases-2010-2021" target="_blank" rel="noopener">report</a></span></div></div></li>
         </ol>
         <aside class="margin"></aside>
       </div>
     </section>
 
-    <!-- ───── §4 Toolkit ───── -->
+    <!-- ───── Toolkit ───── -->
     <section id="toolkit">
-      <div class="sec-head"><span class="sec-num">§4</span><h2>Toolkit</h2></div>
+      <div class="sec-head"><h2><span class="sec-num">4</span>Toolkit</h2></div>
       <div class="row">
         <div>
           <table class="toolkit">
-            <caption><b>Table 1.</b> Tools I've used across work, research, and projects.</caption>
+            <caption><b>Table 1.</b> Tools I’ve used across work, research, and projects.</caption>
             <tr><th scope="row">Languages</th><td><span>Python</span><span>R</span><span>SQL</span><span>C / C++</span><span>Java</span><span>TypeScript / JavaScript</span><span>LaTeX</span></td></tr>
             <tr><th scope="row">Data &amp; ML</th><td><span>pandas</span><span>NumPy</span><span>scikit-learn</span><span>Matplotlib</span><span>ggplot2</span><span>dplyr</span><span>panel regression</span></td></tr>
             <tr><th scope="row">Web &amp; apps</th><td><span>Next.js</span><span>React</span><span>Firebase</span><span>PostgreSQL (Supabase)</span><span>Android</span><span>HTML / CSS</span></td></tr>
@@ -273,52 +272,52 @@
       </div>
     </section>
 
-    <!-- ───── §5 Honours ───── -->
+    <!-- ───── Honours ───── -->
     <section id="honours">
-      <div class="sec-head"><span class="sec-num">§5</span><h2>Awards</h2></div>
+      <div class="sec-head"><h2><span class="sec-num">5</span>Awards</h2></div>
       <div class="row">
         <table class="awards">
           <tr><td>2026</td><td>1st Place, MTA Data Series F1 Case Competition, University of Toronto <div class="detail">Solo entry; lineup optimiser for the Las Vegas Grand Prix</div></td></tr>
           <tr><td>2026</td><td>SUDS Research Scholarship, Data Sciences Institute <div class="detail">One of 40 students selected across Canada</div></td></tr>
-          <tr><td>2025, 2026</td><td>Dean's List, University of Toronto Scarborough</td></tr>
-          <tr><td>2024 – 2028</td><td>Indonesia Maju Scholarship <div class="detail">Full-ride national scholarship for undergraduate study abroad</div></td></tr>
+          <tr><td>2025, 2026</td><td>Dean’s List, University of Toronto Scarborough</td></tr>
+          <tr><td>2024 to 2028</td><td>Indonesia Maju Scholarship <div class="detail">Full-ride national scholarship for undergraduate study abroad</div></td></tr>
           <tr><td>2022, 2023</td><td>National Finalist, Indonesian National Informatics Olympiad <div class="detail">Top 35 of 25,000+; Asia-Pacific Informatics Olympiad participant</div></td></tr>
         </table>
         <aside class="margin"></aside>
       </div>
     </section>
 
-    <!-- ───── §6 Beyond ───── -->
+    <!-- ───── Beyond ───── -->
     <section id="beyond">
-      <div class="sec-head"><span class="sec-num">§6</span><h2>Beyond the classroom</h2></div>
+      <div class="sec-head"><h2><span class="sec-num">6</span>Beyond the classroom</h2></div>
       <div class="album">
         <figure class="snap">
           <img src="assets/beyond/competitive-programming.jpeg" alt="Competitive programming" loading="lazy" />
-          <figcaption><span class="snap-num">A.1</span><h3>Competitive programming</h3><p>About three years of middle and high school spent training for Indonesia's informatics olympiad, starting from zero. Made the national finals twice and went to APIO. It's where my love for algorithms started :D</p></figcaption>
+          <figcaption><h3>Competitive programming</h3><p><span class="fig-no">Fig. A.1</span> About three years of middle and high school spent training for Indonesia’s informatics olympiad, starting from zero. Made the national finals twice and went to APIO. It’s where my love for algorithms started :D</p></figcaption>
         </figure>
         <figure class="snap">
           <img src="assets/beyond/permikato.jpeg" alt="PERMIKA Toronto" loading="lazy" />
-          <figcaption><span class="snap-num">A.2</span><h3>PERMIKA Toronto</h3><p>Two years on the executive team of the association for 550+ Indonesian students across the GTA. Started as an associate, ended up leading Research, Strategy &amp; Operations. Had so much fun here!</p></figcaption>
+          <figcaption><h3>PERMIKA Toronto</h3><p><span class="fig-no">Fig. A.2</span> Two years on the executive team of the association for 550+ Indonesian students across the GTA. Started as an associate, ended up leading Research, Strategy &amp; Operations. Had so much fun here!</p></figcaption>
         </figure>
         <figure class="snap">
           <img src="assets/beyond/amacss.jpg" alt="AMACSS" loading="lazy" />
-          <figcaption><span class="snap-num">A.3</span><h3>AMACSS</h3><p>Found AMACSS through their review seminars in first year, then joined as a Campus Life Associate in second year. Great team :)</p></figcaption>
+          <figcaption><h3>AMACSS</h3><p><span class="fig-no">Fig. A.3</span> Found AMACSS through their review seminars in first year, then joined as a Campus Life Associate in second year. Great team :)</p></figcaption>
         </figure>
         <figure class="snap">
           <img src="assets/beyond/idnsa.jpeg" alt="IDNSA UTSC" loading="lazy" />
-          <figcaption><span class="snap-num">A.4</span><h3>IDNSA UTSC</h3><p>Events associate in first year: logistics and planning for 6+ cultural and community events, plus a lot of arts and crafts for decorations lol.</p></figcaption>
+          <figcaption><h3>IDNSA UTSC</h3><p><span class="fig-no">Fig. A.4</span> Events associate in first year: logistics and planning for 6+ cultural and community events, plus a lot of arts and crafts for decorations lol.</p></figcaption>
         </figure>
         <figure class="snap">
           <img src="assets/beyond/BIM.jpeg" alt="Indonesia Maju Scholarship" loading="lazy" />
-          <figcaption><span class="snap-num">A.5</span><h3>Indonesia Maju Scholarship</h3><p>Selected as an Indonesia Maju Scholar in grade 11 through competitive programming. Met so many cool people who are now studying all over the world. BIM is how I got to U of T.</p></figcaption>
+          <figcaption><h3>Indonesia Maju Scholarship</h3><p><span class="fig-no">Fig. A.5</span> Selected as an Indonesia Maju Scholar in grade 11 through competitive programming. Met so many cool people who are now studying all over the world. BIM is how I got to U of T.</p></figcaption>
         </figure>
         <figure class="snap">
           <img src="assets/beyond/lokpem.jpeg" alt="Loka Pemuda" loading="lazy" />
-          <figcaption><span class="snap-num">A.6</span><h3>Loka Pemuda</h3><p>A teaching initiative I started with high school friends for students in Jakarta and Tangerang. Our way of giving back.</p></figcaption>
+          <figcaption><h3>Loka Pemuda</h3><p><span class="fig-no">Fig. A.6</span> A teaching initiative I started with high school friends for students in Jakarta and Tangerang. Our way of giving back.</p></figcaption>
         </figure>
         <figure class="snap">
           <img src="assets/beyond/travel.jpeg" alt="Travel" loading="lazy" />
-          <figcaption><span class="snap-num">A.7</span><h3>Travel</h3><p>Yes, I love to travel.</p></figcaption>
+          <figcaption><h3>Travel</h3><p><span class="fig-no">Fig. A.7</span> Yes, I love to travel.</p></figcaption>
         </figure>
       </div>
     </section>
@@ -331,6 +330,6 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=3.8"></script>
+<script src="js/main.js?v=4.0"></script>
 </body>
 </html>
