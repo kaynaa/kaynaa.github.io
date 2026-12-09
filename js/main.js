@@ -28,7 +28,7 @@
 // Underline the nav link for the section being read
 (function () {
   const links = new Map();
-  document.querySelectorAll('.masthead nav a[href^="#"]').forEach((a) => links.set(a.getAttribute('href').slice(1), a));
+  document.querySelectorAll('.masthead nav a[href^="#"]:not([href="#map"])').forEach((a) => links.set(a.getAttribute('href').slice(1), a));
   const sections = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean);
   if (!sections.length || !('IntersectionObserver' in window)) return;
   const visible = new Set();

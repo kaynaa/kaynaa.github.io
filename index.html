@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:ital,wght@0,400;0,500;1,400&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/style.css?v=4.4" />
+<link rel="stylesheet" href="css/style.css?v=4.9" />
 <meta name="description" content="Kayna Mufidah: Computer Science, Statistics and Economics student at the University of Toronto working at the intersection of machine learning and economics." />
 <meta property="og:title" content="Kayna Mufidah" />
 <meta property="og:description" content="Computer Science, Statistics & Economics at the University of Toronto. Research, experience, and projects." />
@@ -24,6 +24,7 @@
       <a href="#research">Research</a>
       <a href="#experience">Experience</a>
       <a href="#projects">Projects</a>
+      <a href="#map">Map</a>
       <a href="#toolkit">Toolkit</a>
       <a href="#honours">Awards</a>
       <a href="#beyond">Beyond</a>
@@ -59,7 +60,33 @@
           and the social sciences. I got into computer science through competitive programming in middle
           and high school.
         </p>
-        <p class="keywords"><span class="label">Keywords</span> machine learning, data science, statistical modeling, software development</p>
+        <p class="keywords"><span class="label">Keywords</span>
+          <span class="kw-item"><button type="button" class="kw" data-nodes="ml" aria-pressed="false" aria-controls="map">machine learning</button>,</span>
+          <span class="kw-item"><button type="button" class="kw" data-nodes="ml stats" aria-pressed="false" aria-controls="map">data science</button>,</span>
+          <span class="kw-item"><button type="button" class="kw" data-nodes="stats" aria-pressed="false" aria-controls="map">statistical modeling</button>,</span>
+          <button type="button" class="kw" data-nodes="software" aria-pressed="false" aria-controls="map">software development</button>
+        </p>
+        <div class="map-cta" hidden>
+          <button type="button" class="map-toggle" id="mapToggle" aria-expanded="false" aria-controls="map">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7 L17 5 M6 7 L9 17 M17 5 L18 15 M9 17 L18 15 M6 7 L18 15"/><circle cx="6" cy="7" r="2.6" fill="currentColor" stroke="none"/><circle cx="17" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="9" cy="17" r="2.2" fill="currentColor" stroke="none"/><circle cx="18" cy="15" r="2.6" fill="currentColor" stroke="none"/></svg>
+            <span class="mt-label">Explore the map</span>
+          </button>
+          <span class="map-hint">see how all my work connects, or click a keyword</span>
+        </div>
+
+        <div class="kg-panel" id="map">
+          <div class="kg-inner">
+            <figure class="kg-fig">
+              <figcaption><b>Figure 1.</b> The keywords, traced through everything on this page. Hover a dot to follow its links, click a piece of work to jump to it, or drag the dots around.</figcaption>
+              <div class="kgraph" id="kgraph"></div>
+              <ul class="kg-legend">
+                <li><span class="kg-key work"></span>work</li>
+                <li><span class="kg-key theme"></span>theme</li>
+                <li><span class="kg-key tool"></span>tool or method</li>
+              </ul>
+            </figure>
+          </div>
+        </div>
 
         <div class="now">
           <div class="now-head"><h2>Currently</h2><span class="now-term">Fall 2026</span></div>
@@ -77,7 +104,7 @@
     <section id="research">
       <div class="sec-head"><h2><span class="sec-num">1</span>Research</h2><span class="sec-aside">ongoing work first</span></div>
 
-      <div class="row entry">
+      <div class="row entry" id="r-patron">
         <div>
           <h3>Computational social science at PATRON Lab</h3>
           <div class="meta"><span>Undergraduate Research Assistant, PATRON Lab, UTSC Political Science</span><span>Sep 2026 to present, in progress</span></div>
@@ -99,7 +126,7 @@
         </aside>
       </div>
 
-      <div class="row entry">
+      <div class="row entry" id="r-f1">
         <div>
           <h3>Buying Points, Not Drivers: A Lineup Optimiser for the 2026 Las Vegas Grand Prix</h3>
           <div class="meta"><span>MTA Data Series 2026, F1 Case Competition, University of Toronto</span><span>Solo entry, 1st place, Nov 2026</span></div>
@@ -120,7 +147,7 @@
         </aside>
       </div>
 
-      <div class="row entry">
+      <div class="row entry" id="r-suds">
         <div>
           <h3>How Do Households Update Their Beliefs? A Study of Stock Market Expectation</h3>
           <div class="meta"><span>Research Assistant and SUDS Scholar, Data Sciences Institute &amp; Dept. of Economics, U of T</span><span>May to Aug 2026</span></div>
@@ -139,7 +166,7 @@
         </aside>
       </div>
 
-      <div class="row entry">
+      <div class="row entry" id="r-ssc">
         <div>
           <h3>Trees Are All You Need: Classification of Parkinsonism, Atypical Parkinsonism, and Healthy Controls with the C-OPN Dataset</h3>
           <div class="meta"><span>SSC 2026 Case Study Competition, team of four representing UTSC</span></div>
@@ -161,7 +188,7 @@
         </aside>
       </div>
 
-      <div class="row entry">
+      <div class="row entry" id="r-selfeff">
         <div>
           <h3>Mapping Research on Student Self-Efficacy in Computer Science</h3>
           <div class="meta"><span>CMS Undergraduate Research Group, UTSC</span><span>Sep 2025 to Apr 2026</span></div>
@@ -189,7 +216,7 @@
 
       <div class="row">
         <div>
-          <div class="cv">
+          <div class="cv" id="x-ta">
             <div class="cv-date">Jan 2026 to now</div>
             <div>
               <h3>Teaching Assistant</h3>
@@ -197,7 +224,7 @@
               <p>Three straight terms of weekly tutorials (about 30 students each) and grading with written feedback for roughly 900 students.</p>
             </div>
           </div>
-          <div class="cv">
+          <div class="cv" id="x-utra">
             <div class="cv-date">Sep 2026 to now</div>
             <div>
               <h3>Senior Developer, R&amp;D</h3>
@@ -205,7 +232,7 @@
               <p>One of three senior developers on UTRA’s first R&amp;D project, a robot tracking system.</p>
             </div>
           </div>
-          <div class="cv">
+          <div class="cv" id="x-kiantara">
             <div class="cv-date">Jun to Aug 2025</div>
             <div>
               <h3>Data Analyst Intern</h3>
@@ -216,7 +243,7 @@
           </div>
 
           <h3 class="subhead">Leadership</h3>
-          <div class="cv">
+          <div class="cv" id="x-permika">
             <div class="cv-date">Sep 2024 to Aug 2026</div>
             <div>
               <h3>Head of Research, Strategy &amp; Operations</h3>
@@ -238,15 +265,15 @@
       <div class="sec-head"><h2><span class="sec-num">3</span>Projects</h2></div>
       <div class="row">
         <ol class="refs">
-          <li><div><b>RoleMap.</b> A Python ETL pipeline that pulls job postings and wage benchmarks from two REST APIs into PostgreSQL (Supabase) with duplicate-free upserts. <i>In progress.</i>
+          <li id="p-rolemap"><div><b>RoleMap.</b> A Python ETL pipeline that pulls job postings and wage benchmarks from two REST APIs into PostgreSQL (Supabase) with duplicate-free upserts. <i>In progress.</i>
             <div class="stack">Python, SQL, PostgreSQL <span class="blinks"><a href="https://github.com/kaynaa/rolemap" target="_blank" rel="noopener">code</a></span></div></div></li>
-          <li><div><b>Pathera.</b> Career and course recommendation platform, built in a cross-functional team with ML, design, and PM; I built the results and profile pages.
+          <li id="p-pathera"><div><b>Pathera.</b> Career and course recommendation platform, built in a cross-functional team with ML, design, and PM; I built the results and profile pages.
             <div class="stack">Next.js, React, TypeScript, Firebase <span class="blinks"><a href="https://github.com/kaynaa/pathera" target="_blank" rel="noopener">code</a><a href="https://pathera.vercel.app/" target="_blank" rel="noopener">demo</a></span></div></div></li>
-          <li><div><b>SmartAir.</b> Android app for pediatric asthma care: symptom tracking, medication adherence, and asthma-control classification from patient-reported data. <i>CSCB07, Fall 2025.</i>
+          <li id="p-smartair"><div><b>SmartAir.</b> Android app for pediatric asthma care: symptom tracking, medication adherence, and asthma-control classification from patient-reported data. <i>CSCB07, Fall 2025.</i>
             <div class="stack">Java, Android, Firebase <span class="blinks"><a href="https://github.com/nnathannn/G24B07Project" target="_blank" rel="noopener">code</a></span></div></div></li>
-          <li><div><b>Music genre classification.</b> Comparing ML models for genre prediction on matched Spotify Web API data. <i>CSCC11, Winter 2026.</i>
+          <li id="p-music"><div><b>Music genre classification.</b> Comparing ML models for genre prediction on matched Spotify Web API data. <i>CSCC11, Winter 2026.</i>
             <div class="stack">Python, scikit-learn <span class="blinks"><a href="https://github.com/zsspan/C11-Project" target="_blank" rel="noopener">code</a></span></div></div></li>
-          <li><div><b>Greenhouse gas emissions, 2010 to 2021.</b> Regression, hypothesis testing, and visualization in R. <i>STAA57, Winter 2025.</i>
+          <li id="p-ghg"><div><b>Greenhouse gas emissions, 2010 to 2021.</b> Regression, hypothesis testing, and visualization in R. <i>STAA57, Winter 2025.</i>
             <div class="stack">R, ggplot2, dplyr <span class="blinks"><a href="https://rpubs.com/kayna/greenhouse-gases-2010-2021" target="_blank" rel="noopener">report</a></span></div></div></li>
         </ol>
         <aside class="margin"></aside>
@@ -280,7 +307,7 @@
           <tr><td>2026</td><td>SUDS Research Scholarship, Data Sciences Institute <div class="detail">One of 40 students selected across Canada</div></td></tr>
           <tr><td>2025, 2026</td><td>Dean’s List, University of Toronto Scarborough</td></tr>
           <tr><td>2024 to 2028</td><td>Indonesia Maju Scholarship <div class="detail">Full-ride national scholarship for undergraduate study abroad</div></td></tr>
-          <tr><td>2022, 2023</td><td>National Finalist, Indonesian National Informatics Olympiad <div class="detail">Top 35 of 25,000+; Asia-Pacific Informatics Olympiad participant</div></td></tr>
+          <tr id="a-olympiad"><td>2022, 2023</td><td>National Finalist, Indonesian National Informatics Olympiad <div class="detail">Top 35 of 25,000+; Asia-Pacific Informatics Olympiad participant</div></td></tr>
         </table>
         <aside class="margin"></aside>
       </div>
@@ -330,6 +357,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=4.3"></script>
+<script src="js/main.js?v=4.4"></script>
+<script src="js/graph.js?v=7"></script>
 </body>
 </html>
