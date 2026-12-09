@@ -33,7 +33,7 @@
     <div class="wrap">
       <h1>FirstHand</h1>
       <p class="affil">A raised-hand queue for classrooms, running in your browser</p>
-      <p class="dateline">Deep learning project · demo page, December 2026</p>
+      <p class="dateline">Solo course project · APS360: Applied Fundamentals of Deep Learning, University of Toronto · Fall 2026</p>
     </div>
   </div>
 
@@ -163,6 +163,27 @@
             people fixing their hair or stretching. The half-second hold cuts some of these, but not all.</p>
           <p>The gesture model is weakest on two-finger gestures and on hands that are blurry or far from the
             camera, which is a lot of a real classroom.</p>
+        </div>
+        <aside class="margin"></aside>
+      </div>
+    </section>
+
+    <!-- ───── Acknowledgements ───── -->
+    <section id="credits" aria-labelledby="credits-h">
+      <div class="sec-head"><h2 id="credits-h"><span class="sec-num">4</span>Acknowledgements</h2></div>
+      <div class="row">
+        <div>
+          <p>FirstHand is my solo course project for APS360: Applied Fundamentals of Deep Learning at the University
+            of Toronto, Fall 2026. The gesture CNN, tracker, raised-hand rule and request queue are my own work;
+            the pose model and training data come from the work below.</p>
+          <ol class="refs">
+            <li><div><b>YOLOv8-pose.</b> G. Jocher, A. Chaurasia and J. Qiu. Ultralytics YOLOv8, 2023. Used as the pretrained person keypoint model.
+              <div class="stack"><span class="blinks"><a href="https://github.com/ultralytics/ultralytics" target="_blank" rel="noopener">code</a></span></div></div></li>
+            <li><div><b>HaGRID.</b> A. Kapitanov, K. Kvanchiani, A. Nagaev, R. Kraynov and A. Makhliarchuk. HaGRID: HAnd Gesture Recognition Image Dataset. WACV 2024. Used to train and test the gesture CNN.
+              <div class="stack"><span class="blinks"><a href="https://github.com/hukenovs/hagrid" target="_blank" rel="noopener">dataset</a></span></div></div></li>
+            <li><div><b>ONNX Runtime Web.</b> Microsoft. Runs both models in the browser.
+              <div class="stack"><span class="blinks"><a href="https://onnxruntime.ai/" target="_blank" rel="noopener">site</a></span></div></div></li>
+          </ol>
         </div>
         <aside class="margin"></aside>
       </div>
