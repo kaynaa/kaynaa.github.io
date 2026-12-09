@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FirstHand: a raised-hand queue for classrooms · Kayna Mufidah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:ital,wght@0,400;0,500;1,400&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../../css/style.css?v=4.3" />
+<link rel="stylesheet" href="firsthand.css?v=3" />
+<meta name="description" content="FirstHand: an in-browser demo that detects raised hands in a classroom video, reads a finger gesture, and keeps a first-come-first-served queue of requests." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2322335A'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' text-anchor='middle' fill='%23E2E3DF'%3EK%3C/text%3E%3C/svg%3E" />
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a href="../../" class="brand">Kayna Mufidah</a>
+    <nav>
+      <a href="../../#projects">All projects</a>
+      <a href="#demo">Demo</a>
+      <a href="#results">Results</a>
+      <a href="#limitations">Limitations</a>
+      <button class="theme-btn" id="themeBtn" type="button">Dark</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="title-block">
+    <div class="wrap">
+      <h1>FirstHand</h1>
+      <p class="affil">A raised-hand queue for classrooms, running in your browser</p>
+      <p class="dateline">Deep learning project · demo page, December 2026</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="row fh-intro">
+      <div>
+        <p class="abstract"><span class="label">Abstract</span>
+          FirstHand watches a classroom camera, notices when someone raises a hand, and keeps the requests in the
+          order they came in. It also reads the hand itself: one finger means a question, two fingers means the
+          washroom, and an open hand means a general request.
+        </p>
+        <ol class="fh-steps">
+          <li>YOLOv8-pose finds each person and their 17 body keypoints.</li>
+          <li>A simple tracker keeps the same ID on each person across frames.</li>
+          <li>An arm counts as raised when the wrist is above the shoulder.</li>
+          <li>The hand is cropped and my CNN classifies the gesture.</li>
+          <li>Hands held up for at least half a second join the queue.</li>
+        </ol>
+        <p>The gesture CNN was trained from scratch on HaGRID, a hand-gesture dataset, with augmentation that
+          imitates classroom video: blur, downscaling and partial crops.</p>
+      </div>
+      <aside class="margin">
+        <svg class="sketch" viewBox="0 0 200 110" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="60" cy="40" r="9"/>
+          <path d="M60 49 V82 M60 82 L50 104 M60 82 L70 104"/>
+          <path d="M60 58 L42 72 M60 58 L76 44 L84 22"/>
+          <rect x="74" y="4" width="22" height="22" rx="2" stroke-dasharray="3 3"/>
+          <text x="106" y="20" stroke="none">#1</text>
+          <path d="M120 60 h60 M120 74 h60 M120 88 h40" stroke-dasharray="2 4"/>
+        </svg>
+        first hand up, first in line.
+      </aside>
+    </div>
+
+    <!-- ───── Demo ───── -->
+    <section id="demo" aria-labelledby="demo-h">
+      <div class="sec-head"><h2 id="demo-h"><span class="sec-num">1</span>Live demo</h2><span class="sec-aside">runs on your device</span></div>
+
+      <div class="fh-controls">
+        <fieldset class="fh-source">
+          <legend class="visually-hidden">Input source</legend>
+          <label><input type="radio" name="source" value="demo" checked /> <span>Demo video</span></label>
+          <label><input type="radio" name="source" value="camera" /> <span>Use my camera</span></label>
+        </fieldset>
+        <div class="fh-buttons">
+          <button type="button" class="fh-btn fh-btn-primary" id="startBtn">Start demo</button>
+          <button type="button" class="fh-btn" id="stopBtn" disabled>Stop</button>
+        </div>
+      </div>
+
+      <p class="fh-privacy" id="privacyNote" hidden>
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+        Your video is processed on your device and never uploaded or stored.
+      </p>
+
+      <div class="fh-demo">
+        <div class="fh-stage-col">
+          <div class="fh-stage" id="stage">
+            <video id="video" src="demo_clip.mp4" muted playsinline loop controls preload="metadata" aria-label="Classroom demo video, faces blurred"></video>
+            <canvas id="overlay" aria-hidden="true"></canvas>
+            <div class="fh-loading" id="loading" hidden>
+              <div class="fh-loading-card" role="status" aria-live="polite">
+                <span class="fh-spinner" aria-hidden="true"></span>
+                <span id="loadingText">Loading…</span>
+                <progress id="loadingBar" max="1" value="0"></progress>
+              </div>
+            </div>
+          </div>
+          <div class="fh-statusbar">
+            <span id="status" role="status" aria-live="polite">Press Start to load the models (about 15 MB, once).</span>
+            <span class="fh-metrics"><span id="fps">– fps</span><span id="backend"></span></span>
+          </div>
+          <ul class="fh-legend" aria-label="Colour key">
+            <li><i style="--c: var(--fh-question)"></i>Question (one finger)</li>
+            <li><i style="--c: var(--fh-washroom)"></i>Washroom (two fingers)</li>
+            <li><i style="--c: var(--fh-general)"></i>General request (open hand)</li>
+            <li><i style="--c: var(--fh-other)"></i>Unrecognized gesture</li>
+          </ul>
+        </div>
+
+        <div class="fh-side">
+          <div class="now fh-panel">
+            <div class="now-head"><h3>Request queue</h3><span class="now-term" id="queueCount" aria-live="polite">0 waiting</span></div>
+            <ol class="fh-queue" id="queue" aria-label="Request queue, first raised first"></ol>
+            <p class="fh-empty" id="queueEmpty">No hands up yet.</p>
+          </div>
+
+          <div class="fh-panel fh-log-panel">
+            <div class="fh-log-head">
+              <h3>Event log</h3>
+              <div class="fh-buttons">
+                <button type="button" class="fh-btn fh-btn-sm" id="clearLog">Clear</button>
+                <button type="button" class="fh-btn fh-btn-sm" id="downloadLog">Download log</button>
+              </div>
+            </div>
+            <ol class="fh-log" id="log" aria-label="Event log, newest first"></ol>
+            <p class="fh-empty" id="logEmpty">Events will show up here.</p>
+          </div>
+        </div>
+      </div>
+      <p class="fh-footnote">Everything runs client-side with <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">onnxruntime-web</a>
+        (WebGPU when available, otherwise WebAssembly). The runtime is fetched from the jsDelivr CDN when you press Start;
+        the models and video come from this site. There is no analytics or tracking on this page.</p>
+    </section>
+
+    <!-- ───── Results ───── -->
+    <section id="results" aria-labelledby="results-h">
+      <div class="sec-head"><h2 id="results-h"><span class="sec-num">2</span>Results</h2></div>
+      <div class="row">
+        <div>
+          <table class="toolkit fh-results">
+            <caption><b>Table 1.</b> Gesture classification accuracy on the HaGRID test set and on real classroom video.</caption>
+            <thead><tr><th scope="col">Model</th><th scope="col" class="num">HaGRID test</th><th scope="col" class="num">Classroom video</th></tr></thead>
+            <tbody id="resultsBody"><tr><td colspan="3">Loading results…</td></tr></tbody>
+          </table>
+        </div>
+        <aside class="margin">The video-like augmentation costs accuracy on HaGRID but helps on real classroom footage.</aside>
+      </div>
+    </section>
+
+    <!-- ───── Limitations ───── -->
+    <section id="limitations" aria-labelledby="lim-h">
+      <div class="sec-head"><h2 id="lim-h"><span class="sec-num">3</span>Limitations</h2></div>
+      <div class="row">
+        <div>
+          <p>A raised hand isn’t always a request: about 26% of the raised-hand detections in my test videos were
+            people fixing their hair or stretching. The half-second hold cuts some of these, but not all.</p>
+          <p>The gesture model is weakest on two-finger gestures and on hands that are blurry or far from the
+            camera, which is a lot of a real classroom.</p>
+        </div>
+        <aside class="margin"></aside>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="../../">Back to the main page</a>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="../../js/main.js?v=4.3"></script>
+<script type="module" src="firsthand.js?v=2"></script>
+</body>
+</html>

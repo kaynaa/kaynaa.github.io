@@ -1,0 +1,76 @@
+{
+  "class_names": [
+    "all_fingers",
+    "one_finger",
+    "others",
+    "two_finger"
+  ],
+  "request_types": {
+    "one_finger": "Question",
+    "two_finger": "Washroom",
+    "all_fingers": "General request",
+    "others": null
+  },
+  "cnn": {
+    "file": "gesture_cnn.onnx",
+    "input": [
+      1,
+      3,
+      128,
+      128
+    ],
+    "color": "RGB",
+    "scale": "0-1",
+    "normalize": null,
+    "output": "logits"
+  },
+  "pose": {
+    "file": "yolov8n-pose.onnx",
+    "input": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "output": [
+      1,
+      56,
+      8400
+    ],
+    "output_layout": "cx, cy, w, h, person_conf, then 17 keypoints x (x, y, conf), COCO order"
+  },
+  "raise_rule": {
+    "kp_conf": 0.3,
+    "wrist_above_shoulder": true,
+    "arms": [
+      [
+        5,
+        7,
+        9
+      ],
+      [
+        6,
+        8,
+        10
+      ]
+    ]
+  },
+  "crop": {
+    "side": "max(1.2*forearm_len, 0.7*shoulder_width, 24px)",
+    "center": "wrist + 0.4*side*unit(wrist-elbow)"
+  },
+  "results": {
+    "hagrid_test": {
+      "baseline": 0.369,
+      "cnn": 0.771,
+      "cnn_aug": 0.707,
+      "resnet18": 0.962
+    },
+    "classroom_video_untouched": {
+      "baseline": 0.517,
+      "cnn": 0.414,
+      "cnn_aug": 0.569,
+      "resnet18": 0.681
+    }
+  }
+}
