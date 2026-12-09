@@ -15,6 +15,9 @@
   --color-rule: oklch(85% 0.016 82); --color-rule-2: oklch(19% 0.008 60);
   --color-accent: oklch(47% 0.120 42); --color-accent-2: oklch(39% 0.110 40); --color-accent-ink: oklch(97.6% 0.008 85); --color-focus: oklch(47% 0.140 42);
   --color-earth: oklch(41% 0.045 62); --color-grid: oklch(91% 0.014 82); --color-sheet: oklch(98.6% 0.005 85);
+  --color-green: oklch(52% 0.110 150);
+  /* the cursor: the ordinary arrow in sienna, with a light halo so it reads on both papers */
+  --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2 L3 19 L7.4 15 L10.6 22 L13.6 20.7 L10.5 13.8 L16.5 13.8 Z' fill='%23B5653A' stroke='%23F6F1E8' stroke-width='3.2' stroke-linejoin='round' paint-order='stroke'/%3E%3Cpath d='M3 2 L3 19 L7.4 15 L10.6 22 L13.6 20.7 L10.5 13.8 L16.5 13.8 Z' fill='none' stroke='%23231C17' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
   --font-display: "Red Hat Display", "Red Hat Text", ui-sans-serif, sans-serif;
   --font-body: "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "Red Hat Mono", ui-monospace, monospace;
@@ -32,7 +35,7 @@
   --color-ink: oklch(94% 0.010 82); --color-ink-2: oklch(88% 0.011 80); --color-muted: oklch(75% 0.015 75);
   --color-rule: oklch(33% 0.012 60); --color-rule-2: oklch(80% 0.012 80);
   --color-accent: oklch(76% 0.090 55); --color-accent-2: oklch(84% 0.070 60); --color-accent-ink: oklch(20% 0.010 60); --color-focus: oklch(78% 0.100 55);
-  --color-earth: oklch(80% 0.040 70); --color-grid: oklch(29% 0.012 60); --color-sheet: oklch(24% 0.011 60);
+  --color-earth: oklch(80% 0.040 70); --color-grid: oklch(29% 0.012 60); --color-sheet: oklch(24% 0.011 60); --color-green: oklch(76% 0.120 150);
   --shadow-card: 0 1px 2px oklch(0% 0 0 / 0.3), 0 14px 28px -16px oklch(0% 0 0 / 0.6);
   --shadow-lift: 0 1px 2px oklch(0% 0 0 / 0.3), 0 24px 44px -20px oklch(0% 0 0 / 0.7);
 }
@@ -43,7 +46,7 @@
     --color-ink: oklch(94% 0.010 82); --color-ink-2: oklch(88% 0.011 80); --color-muted: oklch(75% 0.015 75);
     --color-rule: oklch(33% 0.012 60); --color-rule-2: oklch(80% 0.012 80);
     --color-accent: oklch(76% 0.090 55); --color-accent-2: oklch(84% 0.070 60); --color-accent-ink: oklch(20% 0.010 60); --color-focus: oklch(78% 0.100 55);
-    --color-earth: oklch(80% 0.040 70); --color-grid: oklch(29% 0.012 60); --color-sheet: oklch(24% 0.011 60);
+    --color-earth: oklch(80% 0.040 70); --color-grid: oklch(29% 0.012 60); --color-sheet: oklch(24% 0.011 60); --color-green: oklch(76% 0.120 150);
     --shadow-card: 0 1px 2px oklch(0% 0 0 / 0.3), 0 14px 28px -16px oklch(0% 0 0 / 0.6);
     --shadow-lift: 0 1px 2px oklch(0% 0 0 / 0.3), 0 24px 44px -20px oklch(0% 0 0 / 0.7);
   }
