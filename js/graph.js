@@ -1,11 +1,10 @@
 // Fig. 1: a small knowledge graph of the work, the themes it shares, and the tools it used.
-// It folds out under the abstract's keywords: click a keyword to open the map traced from it.
+// It sits after the projects, always open: a keyword in the abstract scrolls here with its links traced.
 // Hand-rolled force layout in SVG, no libraries. Hover or focus traces a node's links,
 // a click on a piece of work jumps to its entry, dots can be dragged.
 (function () {
-  const panel = document.getElementById('map');
   const host = document.getElementById('kgraph');
-  if (!panel || !host) return;
+  if (!host) return;
 
   // kind: work (filled dot, links to its entry), theme (large ring), tool (small open dot)
   const NODES = [
@@ -19,6 +18,8 @@
     { id: 'utra', label: 'UTRA R&D', kind: 'work', href: '#x-utra' },
     { id: 'kiantara', label: 'Data analyst intern', kind: 'work', href: '#x-kiantara' },
     { id: 'permika', label: 'PERMIKA Toronto', kind: 'work', href: '#x-permika' },
+    { id: 'firsthand', label: 'FirstHand', kind: 'work', href: '#p-firsthand' },
+    { id: 'stocks', label: 'Stock app', kind: 'work', href: '#p-stocks' },
     { id: 'rolemap', label: 'RoleMap', kind: 'work', href: '#p-rolemap' },
     { id: 'pathera', label: 'Pathera', kind: 'work', href: '#p-pathera' },
     { id: 'smartair', label: 'SmartAir', kind: 'work', href: '#p-smartair' },
@@ -59,6 +60,8 @@
     utra: ['software'],
     kiantara: ['econ', 'python'],
     permika: ['community'],
+    firsthand: ['ml', 'edu', 'python'],
+    stocks: ['software', 'stats', 'python', 'sql'],
     rolemap: ['software', 'econ', 'python', 'sql'],
     pathera: ['software', 'react', 'firebase'],
     smartair: ['software', 'android', 'firebase'],
@@ -77,12 +80,9 @@
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const keywords = [...document.querySelectorAll('.kw[data-nodes]')];
-  const toggle = document.getElementById('mapToggle');
-  const hint = document.querySelector('.map-hint');
 
-  let built = false, svg, W = 0, H = 0, alpha = 1, running = false, dragging = null;
+  let svg, W = 0, H = 0, alpha = 1, running = false, dragging = null;
   let pinned = [];   // the nodes the map is traced from when nothing is hovered
-  let onPin = () => {};
 
   // ── tracing: the focus nodes, their neighbours, and the edges between them ──
   function trace(focus) {
@@ -96,10 +96,9 @@
     });
     edges.forEach((e) => e.el.classList.toggle('on', focus.includes(e.s) || focus.includes(e.t)));
   }
-  function pin(focus) { pinned = focus; trace(pinned); onPin(); }
+  function pin(focus) { pinned = focus; trace(pinned); }
 
   function build() {
-    built = true;
     svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'kg-svg');
     svg.setAttribute('role', 'group');
@@ -145,7 +144,7 @@
 
     function size() {
       const w = host.clientWidth;
-      const h = w < 600 ? 640 : w < 900 ? 560 : 540;
+      const h = w < 600 ? 580 : w < 900 ? 560 : 540;
       const sx = W ? w / W : 1;
       W = w; H = h;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -155,10 +154,9 @@
     }
     size();
 
-    NODES.forEach((n) => {
-      n.w = n.text.getComputedTextLength() || n.label.length * 8;
-      n.vx = n.vy = 0;
-    });
+    const measure = () => NODES.forEach((n) => { n.w = n.text.getComputedTextLength() || n.label.length * 8; });
+    measure();
+    NODES.forEach((n) => { n.vx = n.vy = 0; });
     const themes = NODES.filter((n) => n.kind === 'theme');
     themes.forEach((n, i) => {
       const a = (i / themes.length) * Math.PI * 2;
@@ -298,12 +296,13 @@
         heat(0.25);
         if (reduced) { tick(); draw(); }
       });
-      const end = () => {
+      const end = (ev) => {
         if (dragging !== n) return;
         dragging = null;
         svg.classList.remove('is-dragging');
         n.fx = n.fy = null;
-        if (!moved) activate(n);
+        // a cancelled touch was the reader scrolling past, not a tap
+        if (!moved && ev.type === 'pointerup') activate(n);
         else trace(pinned);
       };
       g.addEventListener('pointerup', end);
@@ -328,50 +327,22 @@
 
     draw();
     trace(pinned);
-    heat(1); // settles in front of the reader as the panel unfolds
+
+    // hold still until the reader arrives, then settle in front of them
+    const settle = () => { measure(); heat(1); };
+    if (!('IntersectionObserver' in window)) return settle();
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      settle();
+    }, { rootMargin: '0px 0px -15% 0px' });
+    io.observe(host);
   }
 
-  // ── the fold-out panel and its keywords ──
-  const isOpen = () => panel.classList.contains('open');
-  function setOpen(open) {
-    panel.classList.toggle('open', open);
-    panel.inert = !open;
-    panel.setAttribute('aria-hidden', String(!open));
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.querySelector('.mt-label').textContent = open ? 'Close the map' : 'Explore the map';
-    if (hint) hint.hidden = open;
-    if (open && !built) build();
-    if (!open) pin([]);
-  }
+  build();
 
-  onPin = () => {
-    const ids = pinned.map((n) => n.id).sort().join(' ');
-    keywords.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.nodes.split(' ').sort().join(' ') === ids)));
-  };
-
-  keywords.forEach((k) => {
-    k.addEventListener('click', () => {
-      const focus = k.dataset.nodes.split(' ').map((id) => byId.get(id)).filter(Boolean);
-      const already = k.getAttribute('aria-pressed') === 'true';
-      if (!isOpen()) setOpen(true);
-      pin(already ? [] : focus);
-    });
-  });
-  toggle.addEventListener('click', () => setOpen(!isOpen()));
-
-  // the masthead's "Map" link, or a #map link from elsewhere, opens the panel too
-  function openFromHash() {
-    if (location.hash !== '#map') return;
-    if (!isOpen()) setOpen(true);
-    requestAnimationFrame(() => document.querySelector('.keywords').scrollIntoView({ block: 'start' }));
-  }
-  document.querySelectorAll('a[href="#map"]').forEach((a) => a.addEventListener('click', (ev) => {
-    ev.preventDefault();
-    history.replaceState(null, '', '#map');
-    openFromHash();
+  // the abstract's keywords link down here; the browser scrolls, this traces
+  keywords.forEach((k) => k.addEventListener('click', () => {
+    pin(k.dataset.nodes.split(' ').map((id) => byId.get(id)).filter(Boolean));
   }));
-
-  toggle.closest('.map-cta').hidden = false;
-  setOpen(false);
-  openFromHash();
 })();

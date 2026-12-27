@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:ital,wght@0,400;0,500;1,400&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/style.css?v=4.9" />
+<link rel="stylesheet" href="css/style.css?v=5.0" />
 <meta name="description" content="Kayna Mufidah: Computer Science, Statistics and Economics student at the University of Toronto working at the intersection of machine learning and economics." />
 <meta property="og:title" content="Kayna Mufidah" />
 <meta property="og:description" content="Computer Science, Statistics & Economics at the University of Toronto. Research, experience, and projects." />
@@ -61,32 +61,20 @@
           and high school.
         </p>
         <p class="keywords"><span class="label">Keywords</span>
-          <span class="kw-item"><button type="button" class="kw" data-nodes="ml" aria-pressed="false" aria-controls="map">machine learning</button>,</span>
-          <span class="kw-item"><button type="button" class="kw" data-nodes="ml stats" aria-pressed="false" aria-controls="map">data science</button>,</span>
-          <span class="kw-item"><button type="button" class="kw" data-nodes="stats" aria-pressed="false" aria-controls="map">statistical modeling</button>,</span>
-          <button type="button" class="kw" data-nodes="software" aria-pressed="false" aria-controls="map">software development</button>
+          <span class="kw-item"><a class="kw" href="#map" data-nodes="ml">machine learning</a>,</span>
+          <span class="kw-item"><a class="kw" href="#map" data-nodes="ml stats">data science</a>,</span>
+          <span class="kw-item"><a class="kw" href="#map" data-nodes="stats">statistical modeling</a>,</span>
+          <a class="kw" href="#map" data-nodes="software">software development</a>
         </p>
-        <div class="map-cta" hidden>
-          <button type="button" class="map-toggle" id="mapToggle" aria-expanded="false" aria-controls="map">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7 L17 5 M6 7 L9 17 M17 5 L18 15 M9 17 L18 15 M6 7 L18 15"/><circle cx="6" cy="7" r="2.6" fill="currentColor" stroke="none"/><circle cx="17" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="9" cy="17" r="2.2" fill="currentColor" stroke="none"/><circle cx="18" cy="15" r="2.6" fill="currentColor" stroke="none"/></svg>
-            <span class="mt-label">Explore the map</span>
-          </button>
-          <span class="map-hint">see how all my work connects, or click a keyword</span>
-        </div>
-
-        <div class="kg-panel" id="map">
-          <div class="kg-inner">
-            <figure class="kg-fig">
-              <figcaption><b>Figure 1.</b> The keywords, traced through everything on this page. Hover a dot to follow its links, click a piece of work to jump to it, or drag the dots around.</figcaption>
-              <div class="kgraph" id="kgraph"></div>
-              <ul class="kg-legend">
-                <li><span class="kg-key work"></span>work</li>
-                <li><span class="kg-key theme"></span>theme</li>
-                <li><span class="kg-key tool"></span>tool or method</li>
-              </ul>
-            </figure>
-          </div>
-        </div>
+        <a class="map-peek" href="#map">
+          <svg viewBox="0 0 240 72" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M22 46 L68 20 L112 50 L160 22 L216 44 M68 20 L160 22 M112 50 L216 44 M22 46 L112 50"/>
+            <circle class="theme" cx="68" cy="20" r="8"/><circle class="theme" cx="216" cy="44" r="8"/>
+            <circle class="work" cx="22" cy="46" r="5.5"/><circle class="work" cx="112" cy="50" r="5.5"/><circle class="work" cx="160" cy="22" r="5.5"/>
+          </svg>
+          <span class="mp-text"><b>There’s a map of all this below</b><span>See how my research, jobs, and projects connect, or click a keyword above to trace it.</span></span>
+          <span class="mp-arrow" aria-hidden="true">↓</span>
+        </a>
 
         <div class="now">
           <div class="now-head"><h2>Currently</h2><span class="now-term">Fall 2026</span></div>
@@ -254,7 +242,6 @@
           </div>
         </div>
         <aside class="margin">
-          <svg class="sketch" viewBox="0 0 54 44" style="max-width:54px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24 L18 38 L50 4"/></svg>
           ~900 students graded across three terms.
         </aside>
       </div>
@@ -265,6 +252,10 @@
       <div class="sec-head"><h2><span class="sec-num">3</span>Projects</h2></div>
       <div class="row">
         <ol class="refs">
+          <li id="p-firsthand"><div><b>FirstHand.</b> Spots raised hands in classroom video, reads the finger gesture (question, washroom, general request) with a CNN I trained from scratch, and keeps a first-come-first-served queue. The demo runs in your browser. <i>APS360, Fall 2026.</i>
+            <div class="stack">PyTorch, YOLOv8-pose, ONNX Runtime Web <span class="blinks"><a href="projects/firsthand/">demo</a></span></div></div></li>
+          <li id="p-stocks"><div><b>Stock management app.</b> Web app for running stock portfolios, sharing and reviewing stock lists with friends, and predicting prices with linear regression. Risk statistics such as beta and correlation are computed in SQL and cached. Built with a partner. <i>CSCC43, Fall 2026.</i>
+            <div class="stack">Python, Flask, PostgreSQL, JavaScript, Google Cloud <span class="blinks"><a href="https://docs.google.com/document/d/1F5eXbLInj-GvEOU0_j84or7OkMDQPMZTUg6IySwc2SQ/edit?usp=sharing" target="_blank" rel="noopener">writeup</a></span></div></div></li>
           <li id="p-rolemap"><div><b>RoleMap.</b> A Python ETL pipeline that pulls job postings and wage benchmarks from two REST APIs into PostgreSQL (Supabase) with duplicate-free upserts. <i>In progress.</i>
             <div class="stack">Python, SQL, PostgreSQL <span class="blinks"><a href="https://github.com/kaynaa/rolemap" target="_blank" rel="noopener">code</a></span></div></div></li>
           <li id="p-pathera"><div><b>Pathera.</b> Career and course recommendation platform, built in a cross-functional team with ML, design, and PM; I built the results and profile pages.
@@ -280,9 +271,23 @@
       </div>
     </section>
 
+    <!-- ───── Map ───── -->
+    <section id="map">
+      <div class="sec-head"><h2><span class="sec-num">4</span>How it connects</h2></div>
+      <figure class="kg-fig">
+        <figcaption><b>Figure 1.</b> The keywords, traced through everything on this page. Hover a dot to follow its links, click a piece of work to jump to it, or drag the dots around.</figcaption>
+        <div class="kgraph" id="kgraph"><noscript>The map needs JavaScript to draw.</noscript></div>
+        <ul class="kg-legend">
+          <li><span class="kg-key work"></span>work</li>
+          <li><span class="kg-key theme"></span>theme</li>
+          <li><span class="kg-key tool"></span>tool or method</li>
+        </ul>
+      </figure>
+    </section>
+
     <!-- ───── Toolkit ───── -->
     <section id="toolkit">
-      <div class="sec-head"><h2><span class="sec-num">4</span>Toolkit</h2></div>
+      <div class="sec-head"><h2><span class="sec-num">5</span>Toolkit</h2></div>
       <div class="row">
         <div>
           <table class="toolkit">
@@ -300,7 +305,7 @@
 
     <!-- ───── Honours ───── -->
     <section id="honours">
-      <div class="sec-head"><h2><span class="sec-num">5</span>Awards</h2></div>
+      <div class="sec-head"><h2><span class="sec-num">6</span>Awards</h2></div>
       <div class="row">
         <table class="awards">
           <tr><td>2026</td><td>1st Place, MTA Data Series F1 Case Competition, University of Toronto <div class="detail">Solo entry; lineup optimiser for the Las Vegas Grand Prix</div></td></tr>
@@ -315,7 +320,7 @@
 
     <!-- ───── Beyond ───── -->
     <section id="beyond">
-      <div class="sec-head"><h2><span class="sec-num">6</span>Beyond the classroom</h2></div>
+      <div class="sec-head"><h2><span class="sec-num">7</span>Beyond the classroom</h2></div>
       <div class="album">
         <figure class="snap">
           <img src="assets/beyond/competitive-programming.jpeg" alt="Competitive programming" loading="lazy" />
@@ -357,7 +362,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=4.4"></script>
-<script src="js/graph.js?v=7"></script>
+<script src="js/main.js?v=4.5"></script>
+<script src="js/graph.js?v=9"></script>
 </body>
 </html>
